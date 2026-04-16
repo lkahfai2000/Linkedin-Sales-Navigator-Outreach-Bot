@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freshworks Prospecting System — Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+  /* Tab bar */
+  .tab-bar { display: flex; gap: 2px; background: #1e293b; padding: 8px 16px 0; border-bottom: 1px solid #334155; }
+  .tab { padding: 10px 20px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; color: #94a3b8; background: transparent; border: 1px solid transparent; border-bottom: none; transition: all 0.2s; }
+  .tab:hover { color: #cbd5e1; background: #1e293b; }
+  .tab.active { color: #f8fafc; background: #0f172a; border-color: #334155; }
+
+  /* Panels */
+  .panel { display: none; padding: 24px; overflow-y: auto; height: calc(100vh - 50px); }
+  .panel.active { display: block; }
+
+  /* SVG container */
+  .svg-wrap { width: 100%; max-width: 1100px; margin: 0 auto; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+  /* Detail panel */
+  .detail-box { margin: 16px auto; max-width: 1100px; padding: 16px 20px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; display: none; }
+  .detail-box h3 { font-size: 15px; color: #f8fafc; margin-bottom: 6px; }
+  .detail-box p { font-size: 13px; line-height: 1.7; color: #94a3b8; }
+  .detail-box .close-btn { float: right; background: none; border: none; color: #64748b; font-size: 18px; cursor: pointer; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px auto; max-width: 1100px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94a3b8; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+  /* Section title */
+  .section-title { max-width: 1100px; margin: 0 auto 16px; font-size: 20px; font-weight: 700; color: #f8fafc; }
+  .section-sub { max-width: 1100px; margin: -8px auto 20px; font-size: 13px; color: #64748b; }
+
+  /* Hover for SVG nodes */
+  .node-group { cursor: pointer; transition: filter 0.15s; }
+  .node-group:hover { filter: brightness(1.2) drop-shadow(0 0 8px rgba(99,102,241,0.4)); }
+
+  /* Architecture cards */
+  .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1100px; margin: 0 auto; }
+  @media (max-width: 700px) { .arch-grid { grid-template-columns: 1fr; } }
+  .arch-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; }
+  .arch-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .arch-card .file-list { font-size: 12px; color: #94a3b8; line-height: 1.9; }
+  .arch-card .file-list code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 11px; color: #a5b4fc; }
+  .arch-card .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+
+  /* Rules cards */
+  .rules-grid { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 1100px; margin: 0 auto; }
+  .rule-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px 20px; display: flex; gap: 14px; align-items: flex-start; }
+  .rule-num { min-width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+  .rule-card h4 { font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+  .rule-card p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+
+  .highlight-red { background: #7f1d1d; color: #fca5a5; }
+  .highlight-amber { background: #78350f; color: #fcd34d; }
+  .highlight-blue { background: #1e3a5f; color: #93c5fd; }
+  .highlight-green { background: #14532d; color: #86efac; }
+  .highlight-purple { background: #3b0764; color: #d8b4fe; }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <div class="tab active" data-tab="flow">Outreach Flow</div>
+  <div class="tab" data-tab="arch">Architecture</div>
+  <div class="tab" data-tab="rules">Rules &amp; Guardrails</div>
+</div>
+
+<!-- ==================== TAB 1: OUTREACH FLOW ==================== -->
+<div class="panel active" id="panel-flow">
+  <div class="section-title">Prospect Lifecycle — Full Outreach Sequence</div>
+  <div class="section-sub">Click any stage for details. Arrows show the progression path.</div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div>Entry / Success</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div>Active Stage</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div>Decision / Branch</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div>Objection Path</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div>Terminal / Closed</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#06b6d4;"></div>Re-engage</div>
+  </div>
+
+  <div class="svg-wrap">
+    <svg id="flow-svg" viewBox="0 0 1060 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+        <marker id="ah-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#10b981"/></marker>
+        <marker id="ah-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ef4444"/></marker>
+        <marker id="ah-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8b5cf6"/></marker>
+        <marker id="ah-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#06b6d4"/></marker>
+      </defs>
+
+      <!-- ===== MAIN VERTICAL FLOW ===== -->
+      <!-- New Prospect -->
+      <g class="node-group" data-id="new">
+        <rect x="80" y="20" width="160" height="42" rx="21" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+        <text x="160" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#6ee7b7">New Prospect</text>
+      </g>
+
+      <!-- A - Connection Sent -->
+      <g class="node-group" data-id="conn">
+        <rect x="80" y="100" width="160" height="42" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="2"/>
+        <text x="160" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="#93c5fd">A - Connection Sent</text>
+      </g>
+
+      <!-- Decision: Accepted? -->
+      <g class="node-group" data-id="accept_q">
+        <rect x="120" y="180" width="80" height="42" rx="4" fill="#422006" stroke="#f59e0b" stroke-width="2" transform="rotate(0)"/>
+        <text x="160" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#fcd34d">Accepted?</text>
+      </g>
+
+      <!-- B - Day 3 -->
+      <g class="node-group" data-id="day3">
+        <rect x="80" y="268" width="160" height="42" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="2"/>
+        <text x="160" y="294" text-anchor="middle" font-size="12" font-weight="600" fill="#93c5fd">B - Day 3 Message</text>
+      </g>
+
+      <!-- Day 7 -->
+      <g class="node-group" data-id="day7">
+        <rect x="80" y="356" width="160" height="42" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="2"/>
+        <text x="160" y="382" text-anchor="middle" font-size="12" font-weight="600" fill="#93c5fd">Day 7 Nudge</text>
+      </g>
+
+      <!-- Day 14 -->
+      <g class="node-group" data-id="day14">
+        <rect x="80" y="444" width="160" height="42" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="2"/>
+        <text x="160" y="470" text-anchor="middle" font-size="12" font-weight="600" fill="#93c5fd">Day 14 Break-up</text>
+      </g>
+
+      <!-- Cycle Complete -->
+      <g class="node-group" data-id="cycle">
+        <rect x="80" y="532" width="160" height="42" rx="8" fill="#1a1a2e" stroke="#64748b" stroke-width="2"/>
+        <text x="160" y="558" text-anchor="middle" font-size="12" font-weight="600" fill="#94a3b8">Cycle Complete</text>
+      </g>
+
+      <!-- ===== MAIN VERTICAL ARROWS ===== -->
+      <path d="M160 62 L160 100" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+      <path d="M160 142 L160 180" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+      <path d="M160 222 L160 268" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="172" y="250" font-size="10" fill="#10b981">Yes</text>
+      <path d="M160 310 L160 356" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="172" y="340" font-size="10" fill="#94a3b8">4 days</text>
+      <path d="M160 398 L160 444" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="172" y="428" font-size="10" fill="#94a3b8">7 days</text>
+      <path d="M160 486 L160 532" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="172" y="516" font-size="10" fill="#94a3b8">7 days</text>
+
+      <!-- ===== NO RESPONSE PATH (right branch from Accepted?) ===== -->
+      <g class="node-group" data-id="noresp">
+        <rect x="340" y="180" width="140" height="42" rx="8" fill="#3b0a0a" stroke="#ef4444" stroke-width="2"/>
+        <text x="410" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#fca5a5">No Response</text>
+      </g>
+      <path d="M200 201 L340 201" stroke="#ef4444" stroke-width="1.5" marker-end="url(#ah-red)"/>
+      <text x="262" y="195" font-size="10" fill="#ef4444">7+ days</text>
+
+      <!-- ===== INMAIL NUDGE (below No Response) ===== -->
+      <g class="node-group" data-id="inmail">
+        <rect x="340" y="260" width="140" height="42" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="410" y="286" text-anchor="middle" font-size="11" font-weight="600" fill="#93c5fd">InMail Nudge</text>
+      </g>
+      <path d="M410 222 L410 260" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+      <text x="420" y="245" font-size="9" fill="#64748b">optional</text>
+
+      <!-- ===== REPLIED BRANCH (right of Day 3/7/14) ===== -->
+      <g class="node-group" data-id="replied_q">
+        <rect x="340" y="340" width="100" height="42" rx="4" fill="#422006" stroke="#f59e0b" stroke-width="2"/>
+        <text x="390" y="366" text-anchor="middle" font-size="11" font-weight="600" fill="#fcd34d">Replied?</text>
+      </g>
+      <!-- Arrows from Day 3/7/14 to Replied? -->
+      <path d="M240 289 L290 289 L290 361 L340 361" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#ah)"/>
+      <path d="M240 377 L305 377 L305 361 L340 361" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <path d="M240 465 L320 465 L320 361 L340 361" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+      <!-- Keith Decides -->
+      <g class="node-group" data-id="keith_decides">
+        <rect x="510" y="340" width="130" height="42" rx="4" fill="#422006" stroke="#f59e0b" stroke-width="2"/>
+        <text x="575" y="366" text-anchor="middle" font-size="11" font-weight="600" fill="#fcd34d">Keith Decides</text>
+      </g>
+      <path d="M440 361 L510 361" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#ah)"/>
+
+      <!-- ===== OBJECTION PATH (below Keith Decides) ===== -->
+      <g class="node-group" data-id="obj_reply">
+        <rect x="510" y="430" width="160" height="42" rx="8" fill="#2e1065" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="590" y="456" text-anchor="middle" font-size="12" font-weight="600" fill="#d8b4fe">D - Objection Reply</text>
+      </g>
+      <path d="M575 382 L575 430" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#ah-purple)"/>
+      <text x="585" y="412" font-size="10" fill="#8b5cf6">Objection</text>
+
+      <!-- E - Objection Follow-up -->
+      <g class="node-group" data-id="obj_followup">
+        <rect x="510" y="518" width="160" height="42" rx="8" fill="#2e1065" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="590" y="544" text-anchor="middle" font-size="12" font-weight="600" fill="#d8b4fe">E - Obj Follow-up</text>
+      </g>
+      <path d="M590 472 L590 518" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#ah-purple)"/>
+      <text x="600" y="500" font-size="10" fill="#94a3b8">3 days</text>
+
+      <!-- Objection path → Cycle Complete -->
+      <path d="M510 539 L280 539 L280 553 L240 553" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="350" y="533" font-size="10" fill="#94a3b8">3 days, no reply</text>
+
+      <!-- ===== MEETING PATH (right of Keith Decides) ===== -->
+      <g class="node-group" data-id="meeting">
+        <rect x="720" y="296" width="160" height="42" rx="21" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+        <text x="800" y="322" text-anchor="middle" font-size="12" font-weight="700" fill="#6ee7b7">Meeting Booked</text>
+      </g>
+      <path d="M640 361 L695 361 L695 317 L720 317" stroke="#10b981" stroke-width="2" marker-end="url(#ah-green)"/>
+      <text x="660" y="340" font-size="10" fill="#10b981">Positive</text>
+
+      <!-- Timing Reply -->
+      <g class="node-group" data-id="timing">
+        <rect x="720" y="370" width="160" height="42" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="800" y="396" text-anchor="middle" font-size="11" font-weight="600" fill="#6ee7b7">Timing Reply → Book</text>
+      </g>
+      <path d="M640 370 L695 370 L695 391 L720 391" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ah-green)"/>
+      <text x="660" y="393" font-size="10" fill="#10b981">Timing</text>
+
+      <!-- ===== RE-ENGAGE PATH ===== -->
+      <g class="node-group" data-id="reengage">
+        <rect x="80" y="618" width="160" height="42" rx="8" fill="#083344" stroke="#06b6d4" stroke-width="2"/>
+        <text x="160" y="644" text-anchor="middle" font-size="12" font-weight="600" fill="#67e8f9">F - Re-engage Sent</text>
+      </g>
+      <path d="M160 574 L160 618" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#ah-cyan)"/>
+      <text x="172" y="600" font-size="10" fill="#06b6d4">7+ days</text>
+
+      <!-- X - Closed -->
+      <g class="node-group" data-id="closed">
+        <rect x="340" y="618" width="140" height="42" rx="8" fill="#3b0a0a" stroke="#ef4444" stroke-width="2"/>
+        <text x="410" y="644" text-anchor="middle" font-size="12" font-weight="600" fill="#fca5a5">X - Closed</text>
+      </g>
+      <path d="M240 639 L340 639" stroke="#ef4444" stroke-width="1.5" marker-end="url(#ah-red)"/>
+      <text x="276" y="633" font-size="10" fill="#ef4444">14 days</text>
+
+      <!-- Cycle Complete → X - Closed (hard no) -->
+      <path d="M240 553 L290 553 L290 639 L340 639" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="294" y="590" font-size="9" fill="#ef4444" transform="rotate(90,294,590)">hard no</text>
+
+      <!-- ===== TELEGRAM APPROVAL OVERLAY (small box) ===== -->
+      <rect x="740" y="490" width="280" height="100" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="880" y="515" text-anchor="middle" font-size="11" font-weight="700" fill="#fcd34d">Telegram Approval Gate</text>
+      <text x="880" y="535" text-anchor="middle" font-size="10" fill="#94a3b8">Every message passes through here.</text>
+      <text x="880" y="555" text-anchor="middle" font-size="10" fill="#94a3b8">Draft → Keith reviews → Approve/Edit/Skip</text>
+      <text x="880" y="575" text-anchor="middle" font-size="10" fill="#94a3b8">60-min polling window per interaction</text>
+
+      <!-- Templates legend (bottom) -->
+      <rect x="740" y="620" width="280" height="80" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+      <text x="880" y="642" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">Templates Used</text>
+      <text x="755" y="662" font-size="10" fill="#93c5fd">A</text><text x="770" y="662" font-size="10" fill="#94a3b8">Connection note</text>
+      <text x="870" y="662" font-size="10" fill="#93c5fd">B</text><text x="885" y="662" font-size="10" fill="#94a3b8">Day 3 msg</text>
+      <text x="755" y="678" font-size="10" fill="#93c5fd">C</text><text x="770" y="678" font-size="10" fill="#94a3b8">Day 7 nudge</text>
+      <text x="870" y="678" font-size="10" fill="#93c5fd">D</text><text x="885" y="678" font-size="10" fill="#94a3b8">Day 14 break-up</text>
+      <text x="755" y="694" font-size="10" fill="#d8b4fe">G</text><text x="770" y="694" font-size="10" fill="#94a3b8">Objection reply</text>
+      <text x="870" y="694" font-size="10" fill="#67e8f9">I</text><text x="885" y="694" font-size="10" fill="#94a3b8">Re-engage</text>
+    </svg>
+  </div>
+
+  <div class="detail-box" id="flow-detail">
+    <button class="close-btn" onclick="this.parentElement.style.display='none'">✕</button>
+    <h3 id="flow-detail-title"></h3>
+    <p id="flow-detail-body"></p>
+  </div>
+</div>
+
+<!-- ==================== TAB 2: ARCHITECTURE ==================== -->
+<div class="panel" id="panel-arch">
+  <div class="section-title">System Architecture — Files &amp; Data Flow</div>
+  <div class="section-sub">How the two tasks, shared rules, and tracker connect together.</div>
+
+  <!-- Architecture SVG -->
+  <div class="svg-wrap" style="margin-bottom:24px;">
+    <svg viewBox="0 0 1060 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+      </defs>
+
+      <!-- ===== DAILY TASK BOX ===== -->
+      <rect x="30" y="30" width="300" height="210" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+      <text x="180" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#93c5fd">Daily LinkedIn Prospecting</text>
+      <text x="180" y="74" text-anchor="middle" font-size="10" fill="#64748b">Mon 9am (full cycle) · Tue–Fri 9am (follow-ups)</text>
+      <rect x="50" y="90" width="120" height="28" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="110" y="109" text-anchor="middle" font-size="10" fill="#94a3b8">SKILL.md</text>
+      <rect x="190" y="90" width="120" height="28" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="250" y="109" text-anchor="middle" font-size="10" fill="#94a3b8">LEARNINGS.md</text>
+      <text x="50" y="140" font-size="10" fill="#64748b">phases/</text>
+      <rect x="50" y="148" width="100" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="100" y="163" text-anchor="middle" font-size="9" fill="#94a3b8">scheduling-rules</text>
+      <rect x="160" y="148" width="100" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="210" y="163" text-anchor="middle" font-size="9" fill="#94a3b8">follow-up-seq</text>
+      <rect x="50" y="178" width="100" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="100" y="193" text-anchor="middle" font-size="9" fill="#94a3b8">search (phase-1)</text>
+      <rect x="160" y="178" width="100" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="210" y="193" text-anchor="middle" font-size="9" fill="#94a3b8">tracker-update</text>
+      <rect x="50" y="208" width="100" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="100" y="223" text-anchor="middle" font-size="9" fill="#94a3b8">meeting-slots</text>
+
+      <!-- ===== ON-DEMAND TASK BOX ===== -->
+      <rect x="730" y="30" width="300" height="210" rx="12" fill="#1e293b" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="880" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#d8b4fe">On-Demand Outreach</text>
+      <text x="880" y="74" text-anchor="middle" font-size="10" fill="#64748b">Manual trigger · Keith says "run outreach for X"</text>
+      <rect x="750" y="90" width="120" height="28" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="810" y="109" text-anchor="middle" font-size="10" fill="#94a3b8">SKILL.md</text>
+      <rect x="890" y="90" width="120" height="28" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="950" y="109" text-anchor="middle" font-size="10" fill="#94a3b8">LEARNINGS.md</text>
+      <text x="750" y="140" font-size="10" fill="#64748b">phases/</text>
+      <rect x="750" y="148" width="105" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="802" y="163" text-anchor="middle" font-size="9" fill="#94a3b8">follow-up-check</text>
+      <rect x="865" y="148" width="105" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="917" y="163" text-anchor="middle" font-size="9" fill="#94a3b8">collect-accounts</text>
+      <rect x="750" y="178" width="105" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="802" y="193" text-anchor="middle" font-size="9" fill="#94a3b8">search (phase-1)</text>
+      <rect x="865" y="178" width="105" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="917" y="193" text-anchor="middle" font-size="9" fill="#94a3b8">tracker-update</text>
+      <rect x="750" y="208" width="105" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <text x="802" y="223" text-anchor="middle" font-size="9" fill="#94a3b8">eod-check</text>
+
+      <!-- ===== SHARED RULES (CENTER) ===== -->
+      <rect x="380" y="20" width="300" height="240" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="530" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#fcd34d">_shared/ (Both Tasks Read)</text>
+      <rect x="400" y="62" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="460" y="80" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">messaging-framework</text>
+      <rect x="540" y="62" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="600" y="80" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">linkedin-execution</text>
+      <rect x="400" y="98" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="460" y="116" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">telegram-rules</text>
+      <rect x="540" y="98" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="600" y="116" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">scoring-rubric</text>
+      <rect x="400" y="134" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="460" y="152" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">product-rules</text>
+      <rect x="540" y="134" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="600" y="152" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">seller-context</text>
+      <rect x="400" y="170" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="460" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">learnings-ops</text>
+      <rect x="540" y="170" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="600" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">meeting-booking</text>
+      <rect x="400" y="206" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="460" y="224" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">credentials</text>
+      <rect x="540" y="206" width="120" height="26" rx="5" fill="#422006" stroke="#f59e0b" stroke-width="1"/>
+      <text x="600" y="224" text-anchor="middle" font-size="10" font-weight="600" fill="#fcd34d">run-state</text>
+
+      <!-- Arrows: Daily → Shared -->
+      <path d="M330 135 L380 135" stroke="#475569" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <!-- Arrows: On-Demand → Shared -->
+      <path d="M730 135 L680 135" stroke="#475569" stroke-width="1.5" marker-end="url(#ah2)"/>
+
+      <!-- ===== TRACKER (bottom center) ===== -->
+      <rect x="340" y="310" width="380" height="70" rx="12" fill="#14532d" stroke="#10b981" stroke-width="2"/>
+      <text x="530" y="338" text-anchor="middle" font-size="14" font-weight="700" fill="#6ee7b7">freshworks_prospecting_hub.xlsx</text>
+      <text x="530" y="358" text-anchor="middle" font-size="10" fill="#86efac">Prospect Tracker sheet · ICP Filters sheet</text>
+      <text x="530" y="372" text-anchor="middle" font-size="10" fill="#64748b">Source column splits ownership: "Weekly" vs "On-Demand"</text>
+
+      <!-- Daily → Tracker -->
+      <path d="M180 240 L180 345 L340 345" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <!-- On-Demand → Tracker -->
+      <path d="M880 240 L880 345 L720 345" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#ah2)"/>
+
+      <!-- ===== TELEGRAM BOT (bottom left) ===== -->
+      <rect x="30" y="420" width="240" height="80" rx="12" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+      <text x="150" y="450" text-anchor="middle" font-size="13" font-weight="700" fill="#67e8f9">Telegram Bot</text>
+      <text x="150" y="468" text-anchor="middle" font-size="10" fill="#94a3b8">Short-polling (timeout=0)</text>
+      <text x="150" y="484" text-anchor="middle" font-size="10" fill="#94a3b8">Reply-to-msg matching · 60-min wait</text>
+
+      <!-- Daily → Telegram -->
+      <path d="M120 240 L120 420" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <!-- On-Demand → Telegram -->
+      <path d="M820 240 L820 460 L270 460" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#ah2)"/>
+
+      <!-- ===== CHROME / LINKEDIN (bottom right) ===== -->
+      <rect x="790" y="420" width="240" height="80" rx="12" fill="#1e293b" stroke="#ec4899" stroke-width="2"/>
+      <text x="910" y="450" text-anchor="middle" font-size="13" font-weight="700" fill="#f9a8d4">Chrome · LinkedIn</text>
+      <text x="910" y="468" text-anchor="middle" font-size="10" fill="#94a3b8">Sales Navigator · Profile checks</text>
+      <text x="910" y="484" text-anchor="middle" font-size="10" fill="#94a3b8">Connection requests · Messaging</text>
+
+      <!-- Shared → Chrome (execution rules) -->
+      <path d="M530 260 L530 410 L530 460 L790 460" stroke="#ec4899" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <text x="640" y="454" font-size="10" fill="#ec4899">linkedin-execution.md</text>
+
+      <!-- ===== GCAL (center bottom) ===== -->
+      <rect x="420" y="420" width="220" height="80" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="530" y="450" text-anchor="middle" font-size="13" font-weight="700" fill="#86efac">Google Calendar</text>
+      <text x="530" y="468" text-anchor="middle" font-size="10" fill="#94a3b8">Meeting booking</text>
+      <text x="530" y="484" text-anchor="middle" font-size="10" fill="#94a3b8">Free slot lookup</text>
+
+      <path d="M530 380 L530 420" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ah2)"/>
+
+      <!-- KEITH label (top) -->
+      <rect x="440" y="280" width="180" height="24" rx="12" fill="#7c3aed" stroke="none"/>
+      <text x="530" y="296" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Keith (approval via Telegram)</text>
+    </svg>
+  </div>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <h3><span class="badge" style="background:#1e3a5f;color:#93c5fd;">DAILY</span> Task Workflow</h3>
+      <div class="file-list">
+        <strong>Monday:</strong> Load config → Search Sales Nav → Score ICP → Draft messages → Telegram approval → Execute on LinkedIn → Follow-up check → Update tracker<br><br>
+        <strong>Tue–Fri:</strong> Follow-up check only (acceptance, replies, due messages) → Update tracker<br><br>
+        <strong>Key phases:</strong> <code>scheduling-rules</code> <code>follow-up-seq</code> <code>search</code> <code>meeting-slots</code> <code>tracker-update</code>
+      </div>
+    </div>
+    <div class="arch-card">
+      <h3><span class="badge" style="background:#2e1065;color:#d8b4fe;">ON-DEMAND</span> Task Workflow</h3>
+      <div class="file-list">
+        <strong>Every run:</strong> Check existing prospects FIRST → Ask Keith for accounts (via Telegram) → Search → Score → Draft → Approve → Execute → Update tracker<br><br>
+        <strong>Critical rule:</strong> Step 3 (follow-up check) completes before Step 4 (account collection). No parallel Telegram.<br><br>
+        <strong>Key phases:</strong> <code>follow-up-check</code> <code>collect-accounts</code> <code>search</code> <code>tracker-update</code> <code>eod-check</code>
+      </div>
+    </div>
+    <div class="arch-card">
+      <h3><span class="badge" style="background:#422006;color:#fcd34d;">SHARED</span> Rules Layer</h3>
+      <div class="file-list">
+        <code>messaging-framework.md</code> Templates A–I, ASEAN cultural rules, pre-send checklist, Cialdini principles<br>
+        <code>linkedin-execution.md</code> 7-step approval sequence, browser procedures<br>
+        <code>telegram-rules.md</code> Short-polling, reply matching, 60-min timeouts<br>
+        <code>scoring-rubric.md</code> 14-point ICP scoring, warm signals<br>
+        <code>product-rules.md</code> Daily limits (20 connections / 30 messages), SG verticals
+      </div>
+    </div>
+    <div class="arch-card">
+      <h3><span class="badge" style="background:#14532d;color:#86efac;">DATA</span> Tracker &amp; Learnings</h3>
+      <div class="file-list">
+        <code>freshworks_prospecting_hub.xlsx</code> Master tracker — Name, Title, Company, Stage, Country, Industry, Source, URLs, Dates, Notes<br><br>
+        <code>LEARNINGS.md</code> (per task) Outcome logs, reply-handling patterns, navigation shortcuts<br>
+        <code>learnings-ops.md</code> (shared) Cross-task operational learnings, LinkedIn quirks
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB 3: RULES ==================== -->
+<div class="panel" id="panel-rules">
+  <div class="section-title">Rules, Guardrails &amp; Structure</div>
+  <div class="section-sub">The non-negotiable rules that govern every interaction.</div>
+
+  <div class="rules-grid">
+    <div class="rule-card">
+      <div class="rule-num highlight-red">1</div>
+      <div>
+        <h4>Telegram Approval is Absolute</h4>
+        <p>Every single LinkedIn message — connection note, Day 3, Day 7, Day 14, objection reply, re-engage — requires Keith's explicit approval via Telegram BEFORE execution. Enforced in 4 layers: task prompt, SKILL.md, linkedin-execution.md, and learnings. Survives context compaction.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-red">2</div>
+      <div>
+        <h4>Reply Ownership is Keith's</h4>
+        <p>When a prospect replies, the agent copies the exact text and shows it to Keith. The agent does NOT classify it (positive, negative, objection), does NOT update the tracker stage, and does NOT close the sequence. Agent waits for Keith's instructions.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-amber">3</div>
+      <div>
+        <h4>Source Column is Sacred</h4>
+        <p>Column "Source" in the tracker determines task ownership. "Weekly" = daily task. "On-Demand" = on-demand task. Never blank. Never cross-managed. Each task only processes its own prospects.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-amber">4</div>
+      <div>
+        <h4>Sequential Processing (On-Demand)</h4>
+        <p>On-demand task runs follow-up check FIRST. Must complete all reply-handling before sending the "which accounts?" message. No parallel Telegram interactions — prevents message collision.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-blue">5</div>
+      <div>
+        <h4>Short-Polling Only (timeout=0)</h4>
+        <p>Both tasks share one Telegram bot. Always use timeout=0 (short-polling) with sleep loops. Long-polling causes HTTP 409 Conflict. 60-minute max wait on all interactions.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-blue">6</div>
+      <div>
+        <h4>Reply-to-Message Matching</h4>
+        <p>Every outbound Telegram message captures message_id. Polling only accepts replies where reply_to_message.message_id matches. Ignores all other messages — they belong to the other task. Ends with "⤴️ Swipe-reply to this message."</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-blue">7</div>
+      <div>
+        <h4>Per-Profile Acceptance Check</h4>
+        <p>Do NOT use the "Sent Invitations" page (requires pagination, misses 10+ pending). Instead: visit each prospect's profile and check the degree badge (1st = accepted, 2nd/3rd = pending).</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-green">8</div>
+      <div>
+        <h4>Pre-Send Checklist (Every Draft)</h4>
+        <p>ASEAN cultural checks (Pak/Bu for ID, first name for SG) · Formatting (length, paragraphing) · WHY YOU / WHY NOW present · Cialdini principle applied (1–2 max) · No banned phrases ("just following up", "pain language") · Connection notes: NO meeting CTA.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-green">9</div>
+      <div>
+        <h4>Next Action Date is Critical</h4>
+        <p>After every stage transition, set Next Action Date. Objection reply → +3 days. Day 3 → +4 days. Day 7 → +7 days. Day 14 → +7 days. Re-engage → +14 days. Without it, prospects fall through cracks.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-green">10</div>
+      <div>
+        <h4>Oldest Prospects First</h4>
+        <p>Before processing any stage, sort by Last Touched ascending. Oldest first. Prevents context exhaustion from dropping overdue prospects at the end of a run.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-purple">11</div>
+      <div>
+        <h4>ASEAN Cultural Rules</h4>
+        <p>Indonesian male: "Pak [First Name]" · Indonesian female: "Bu [First Name]" · Singaporean: first name only. No pain-language openers. Chinese given names = first two words ("Teck Guan Yeo" → "Teck Guan"). Indonesian time = JKT (UTC+7), convert Keith's SGT slots.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-purple">12</div>
+      <div>
+        <h4>Template Tone Rules</h4>
+        <p>Connection notes ≤300 chars, no meeting CTA. Day 3 ≤3 sentences + 2 date CTA. Day 7 ≤2 sentences, fresh angle only. Day 14: soft opt-out → peer reference → low-commitment CTA. Re-engage ≤2 sentences, no product. BANNED: "just following up", "circling back", "Worth connecting", "Would [Day] work for a quick 20 mins?"</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num highlight-purple">13</div>
+      <div>
+        <h4>Stage Transition Table</h4>
+        <p>A (Connection Sent) → B (Day 3) → Day 7 → Day 14 → Cycle Complete → F (Re-engage) → X (Closed). Objection branch: D (Objection Reply) → E (Follow-up) → Cycle Complete. Terminal: Meeting Booked, No Response, X - Closed. Timing replies skip to booking (not objection path).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== TAB SWITCHING =====
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      const panel = document.getElementById('panel-' + tab.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // ===== FLOW DIAGRAM NODE DETAILS =====
+  const flowDetails = {
+    'new': { title: 'New Prospect', body: 'Entry point. Sourced from Sales Navigator search (Weekly) or Keith\'s Telegram account list (On-Demand). Scored on 14-point ICP rubric. Shortlisted prospects go to Keith for approval before any outreach.' },
+    'conn': { title: 'A — Connection Sent', body: 'Template A connection note sent (≤300 chars, social proof only, NO meeting CTA). Checked daily via per-profile method (visit profile, check 1st-degree badge). If not accepted after 7+ days → No Response. If accepted → proceed to Day 3.' },
+    'accept_q': { title: 'Accepted?', body: 'Decision point. Agent visits the prospect\'s LinkedIn profile and checks if the degree badge shows "1st". If yes → Day 3 message. If still 2nd/3rd after 7+ days → No Response. High-priority accounts may get an InMail nudge (Template E) instead.' },
+    'day3': { title: 'B — Day 3 Message', body: 'Template B: WHY YOU / WHY NOW + social proof + 2 specific date CTAs. ≤3 sentences before sign-off. Sent 3 days after acceptance. "perhaps we can speak Mon or Wed, 2–4pm SGT?" Indonesian prospects get JKT timezone.' },
+    'day7': { title: 'Day 7 Nudge', body: 'Template C: Fresh angle ONLY — new company signal, recent post, industry news. ≤2 sentences. Never rehash Day 3. No "just following up" or "circling back" (death sentences). Sent 4 days after Day 3 if no reply.' },
+    'day14': { title: 'Day 14 Break-up', body: 'Template D: Three-part structure — (1) soft opt-out "if now isn\'t the right time, I completely understand", (2) peer reference with real companies, (3) low-commitment 15-min CTA. Each part is its own paragraph. Warm, zero-pressure tone.' },
+    'cycle': { title: 'Cycle Complete', body: 'Sequence ended. No further automated messages. If prospect went silent after objection path and 7+ days have passed, eligible for re-engage (Template I). If hard no or unsubscribe → X - Closed. Keith decides via Telegram.' },
+    'noresp': { title: 'No Response', body: 'Connection request not accepted after 7+ days. Terminal stage for standard flow. High-priority accounts may receive InMail nudge (Template E) before being marked here. No further LinkedIn messaging possible without connection.' },
+    'inmail': { title: 'InMail Nudge (Optional)', body: 'Template E: Same social proof format as Template A, but sent via InMail for high-priority non-acceptors. Only used when Keith explicitly requests it for specific accounts. Uses InMail credits.' },
+    'replied_q': { title: 'Prospect Replied', body: 'Any reply at any stage (Day 3, 7, 14, or objection) triggers this branch. Agent copies the exact reply text, shows Keith via Telegram. Agent does NOT classify the reply. Keith decides: objection reply, meeting booking, hold, or close.' },
+    'keith_decides': { title: 'Keith Decides', body: 'Keith reads the prospect\'s reply and classifies it: OBJECTION (→ Template G objection reply), POSITIVE (→ Template H + meeting booking), TIMING (→ quick calendar check + confirm), or HOLD/DROP. Agent never auto-classifies.' },
+    'obj_reply': { title: 'D — Objection Reply', body: 'Template G: (1) Acknowledge & validate concern, (2) Social proof pivot tied to objection type (BUDGET-PRIORITY, VENDOR-LOCK-IN, TIMING, etc.), (3) Soft 2-slot meeting ask. Next Action Date → today + 3 days. If no reply in 3 days → break-up.' },
+    'obj_followup': { title: 'E — Objection Follow-up', body: 'Break-up text sent 3 days after objection reply with no response. Lighter version of Template D. If no reply after 3 more days → Cycle Complete. Prospect becomes eligible for re-engage if they went silent on the objection path.' },
+    'meeting': { title: 'Meeting Booked', body: 'Terminal success state. Google Calendar invite sent. Zoom link included. Tracker updated with meeting date. Agent sends Keith confirmation via Telegram. Prospect exits the outreach sequence permanently.' },
+    'timing': { title: 'Timing Reply → Quick Booking', body: 'When prospect says "sure, when?" or counter-proposes a time — this is NOT an objection. Agent checks Keith\'s calendar, drafts a response, presents for confirmation (not full approval cycle). Fast path to meeting booking.' },
+    'reengage': { title: 'F — Re-engage Sent', body: 'Template I: Ultra low-commitment. "Just 20 min to see if there\'s a fit." No product pitch, no social proof, no re-argument. Single time suggestion. 14-day reply window. If no response → X - Closed permanently. Only for silent objection-path prospects, 7+ days cooling.' },
+    'closed': { title: 'X — Closed', body: 'Permanent terminal stage. No further contact. Reached via: (1) Re-engage sent with no reply after 14 days, (2) Keith explicitly closes after hard rejection, (3) Prospect unsubscribes or requests no contact. Excluded from all future processing.' }
+  };
+
+  document.querySelectorAll('#flow-svg .node-group').forEach(g => {
+    g.addEventListener('click', () => {
+      const id = g.dataset.id;
+      const info = flowDetails[id];
+      if (!info) return;
+      const panel = document.getElementById('flow-detail');
+      const title = document.getElementById('flow-detail-title');
+      const body = document.getElementById('flow-detail-body');
+      if (panel && title && body) {
+        title.textContent = info.title;
+        body.textContent = info.body;
+        panel.style.display = 'block';
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

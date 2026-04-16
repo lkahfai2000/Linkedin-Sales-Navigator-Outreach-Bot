@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freshworks Outreach Playbook</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #f8f9fb; color: #1e293b; line-height: 1.6; }
+
+  /* NAV */
+  .nav { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 24px; display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+  .nav-brand { font-weight: 800; font-size: 15px; color: #0f172a; padding: 12px 16px 12px 0; border-right: 1px solid #e2e8f0; margin-right: 8px; white-space: nowrap; }
+  .nav a { padding: 12px 14px; font-size: 13px; font-weight: 600; color: #64748b; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+  .nav a:hover { color: #334155; }
+  .nav a.active { color: #2563eb; border-bottom-color: #2563eb; }
+
+  /* SECTIONS */
+  .section { display: none; padding: 32px 24px; max-width: 1100px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  h1 { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+  h2 { font-size: 20px; font-weight: 700; color: #0f172a; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; }
+  h3 { font-size: 16px; font-weight: 700; color: #334155; margin: 20px 0 8px; }
+  .subtitle { font-size: 14px; color: #64748b; margin-bottom: 24px; }
+
+  /* CARDS */
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .card-header .icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+  .card-header h3 { margin: 0; font-size: 15px; }
+  .card-header .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+
+  /* GRIDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  /* MESSAGE EXAMPLES */
+  .msg-example { background: #f1f5f9; border-left: 3px solid #2563eb; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 13px; line-height: 1.8; color: #334155; white-space: pre-wrap; font-family: inherit; }
+  .msg-example.bad { border-left-color: #ef4444; background: #fef2f2; }
+  .msg-example.good { border-left-color: #10b981; background: #f0fdf4; }
+
+  /* DO / DON'T */
+  .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+  .do-col, .dont-col { border-radius: 12px; padding: 16px; }
+  .do-col { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .dont-col { background: #fef2f2; border: 1px solid #fecaca; }
+  .do-col h4 { color: #166534; font-size: 14px; margin-bottom: 10px; }
+  .dont-col h4 { color: #991b1b; font-size: 14px; margin-bottom: 10px; }
+  .do-col li, .dont-col li { font-size: 12px; margin-bottom: 6px; line-height: 1.5; }
+  .do-col li { color: #166534; }
+  .dont-col li { color: #991b1b; }
+  ul { padding-left: 18px; }
+
+  /* KPI CARDS */
+  .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center; }
+  .kpi-card .value { font-size: 28px; font-weight: 800; color: #0f172a; }
+  .kpi-card .label { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+  /* FUNNEL */
+  .funnel-step { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .funnel-bar { height: 32px; border-radius: 6px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 600; color: #fff; min-width: 40px; }
+  .funnel-label { font-size: 12px; color: #64748b; min-width: 140px; }
+  .funnel-pct { font-size: 12px; color: #94a3b8; min-width: 50px; }
+
+  /* SVG */
+  .svg-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin: 16px 0; overflow-x: auto; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+  /* RULE CARDS */
+  .rule-card { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  .rule-num { min-width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+  .rule-card h4 { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+  .rule-card p { font-size: 12px; color: #64748b; line-height: 1.6; }
+
+  .bg-red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .bg-amber { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+  .bg-blue { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+  .bg-green { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+  .bg-purple { background: #faf5ff; color: #7c3aed; border-color: #e9d5ff; }
+
+  /* STAGE TIMELINE */
+  .timeline { position: relative; padding-left: 28px; margin: 16px 0; }
+  .timeline::before { content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+  .tl-item { position: relative; margin-bottom: 20px; }
+  .tl-item::before { content: ''; position: absolute; left: -22px; top: 4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #2563eb; background: #fff; }
+  .tl-item.green::before { border-color: #10b981; background: #d1fae5; }
+  .tl-item.amber::before { border-color: #f59e0b; background: #fef3c7; }
+  .tl-item.red::before { border-color: #ef4444; background: #fee2e2; }
+  .tl-item.purple::before { border-color: #7c3aed; background: #ede9fe; }
+  .tl-item.cyan::before { border-color: #06b6d4; background: #cffafe; }
+  .tl-item h4 { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .tl-item .timing { font-size: 11px; color: #94a3b8; }
+  .tl-item .desc { font-size: 13px; color: #475569; margin-top: 4px; }
+
+  /* EXPANDABLE */
+  .expandable { cursor: pointer; }
+  .expandable .expand-icon { transition: transform 0.2s; display: inline-block; }
+  .expandable.open .expand-icon { transform: rotate(90deg); }
+  .expand-content { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+  .expandable.open .expand-content { display: block; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+  tr:hover { background: #f8fafc; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0; font-size: 13px; color: #334155; display: flex; gap: 8px; align-items: flex-start; }
+  .checklist li::before { content: '☐'; color: #94a3b8; font-size: 14px; flex-shrink: 0; }
+
+  .tag-critical { background: #fef2f2; color: #dc2626; }
+  .tag-high { background: #fffbeb; color: #d97706; }
+  .tag-medium { background: #eff6ff; color: #2563eb; }
+  .tag-low { background: #f0fdf4; color: #16a34a; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Freshworks Outreach Playbook</div>
+  <a href="#" class="active" data-section="overview">Overview</a>
+  <a href="#" data-section="architecture">Architecture</a>
+  <a href="#" data-section="flow">Outreach Flow</a>
+  <a href="#" data-section="templates">Templates &amp; Examples</a>
+  <a href="#" data-section="rules">Do's &amp; Don'ts</a>
+  <a href="#" data-section="report">Report Card</a>
+  <a href="#" data-section="learnings">Learnings</a>
+</nav>
+
+<!-- ===================== 1. OVERVIEW ===================== -->
+<div class="section active" id="sec-overview">
+  <h1>Freshworks LinkedIn Prospecting Playbook</h1>
+  <p class="subtitle">Enterprise ITSM/ITOM prospecting system for Singapore &amp; Indonesia. Built by Keith Liew, Account Director.</p>
+
+  <div class="grid-4" style="margin-top:24px;">
+    <div class="kpi-card"><div class="value">37</div><div class="label">Total Prospects</div></div>
+    <div class="kpi-card"><div class="value">27.6%</div><div class="label">Acceptance Rate</div></div>
+    <div class="kpi-card"><div class="value">2</div><div class="label">Meetings Booked</div></div>
+    <div class="kpi-card"><div class="value">9</div><div class="label">Templates (A–I)</div></div>
+  </div>
+
+  <h2>What This System Does</h2>
+  <div class="card">
+    <p style="font-size:14px;color:#475569;">A dual-task automated LinkedIn prospecting engine that combines Sales Navigator search, ICP scoring, culturally-tuned ASEAN messaging, and Telegram-gated approval — ensuring Keith maintains 100% control over every message sent.</p>
+    <div class="grid-3" style="margin-top:16px;">
+      <div style="padding:12px;background:#eff6ff;border-radius:8px;">
+        <strong style="color:#2563eb;font-size:13px;">Daily Task</strong>
+        <p style="font-size:12px;color:#475569;margin-top:4px;">Monday: full new-prospect cycle. Tue–Fri: follow-up checks. Runs 9am SGT automatically.</p>
+      </div>
+      <div style="padding:12px;background:#faf5ff;border-radius:8px;">
+        <strong style="color:#7c3aed;font-size:13px;">On-Demand Task</strong>
+        <p style="font-size:12px;color:#475569;margin-top:4px;">Keith names target accounts. Bot searches, scores, drafts, and executes — after approval.</p>
+      </div>
+      <div style="padding:12px;background:#fffbeb;border-radius:8px;">
+        <strong style="color:#d97706;font-size:13px;">Telegram Gate</strong>
+        <p style="font-size:12px;color:#475569;margin-top:4px;">Every single message shown to Keith before sending. Approve / Edit / Skip. No exceptions.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Coverage</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Singapore (19 prospects)</h3>
+      <p style="font-size:13px;color:#475569;">12 assigned verticals: Telco, FSI, Business Services, Government, Non-Profit, Software &amp; Internet, Energy &amp; Utilities, Travel/Leisure, Insurance, Agriculture &amp; Mining, Media &amp; Entertainment, Computers &amp; Electronics.</p>
+    </div>
+    <div class="card">
+      <h3>Indonesia (18 prospects)</h3>
+      <p style="font-size:13px;color:#475569;">No vertical limits. Focus on FSI/Banking, Conglomerates, Mining, Energy, Pharma. Indonesian honorifics (Pak/Bu) and JKT timezone mandatory.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 2. ARCHITECTURE ===================== -->
+<div class="section" id="sec-architecture">
+  <h1>System Architecture</h1>
+  <p class="subtitle">How the two tasks, shared rules, tracker, and external systems connect.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1060 560" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+        <marker id="ah-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+        <marker id="ah-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7c3aed"/></marker>
+        <marker id="ah-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#06b6d4"/></marker>
+        <marker id="ah-pink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ec4899"/></marker>
+        <marker id="ah-slate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+      </defs>
+
+      <!-- ===== ROW 1: Daily Task | Shared Rules | On-Demand Task ===== -->
+
+      <!-- Daily Task -->
+      <rect x="30" y="30" width="280" height="160" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="170" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">Daily LinkedIn Prospecting</text>
+      <text x="170" y="74" text-anchor="middle" font-size="10" fill="#64748b">Mon 9am (full) · Tue–Fri (follow-ups)</text>
+      <rect x="48" y="90" width="110" height="24" rx="5" fill="#fff" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="103" y="106" text-anchor="middle" font-size="10" fill="#2563eb">SKILL.md</text>
+      <rect x="168" y="90" width="110" height="24" rx="5" fill="#fff" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="223" y="106" text-anchor="middle" font-size="10" fill="#2563eb">LEARNINGS.md</text>
+      <text x="48" y="134" font-size="10" fill="#64748b">phases/ scheduling-rules, follow-up-seq,</text>
+      <text x="48" y="148" font-size="10" fill="#64748b">search, tracker-update, meeting-slots</text>
+      <text x="48" y="174" font-size="10" fill="#94a3b8">Source = "Weekly" prospects only</text>
+
+      <!-- On-Demand Task -->
+      <rect x="750" y="30" width="280" height="160" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="890" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#6d28d9">On-Demand Outreach</text>
+      <text x="890" y="74" text-anchor="middle" font-size="10" fill="#64748b">Manual trigger · Keith names accounts</text>
+      <rect x="768" y="90" width="110" height="24" rx="5" fill="#fff" stroke="#e9d5ff" stroke-width="1"/>
+      <text x="823" y="106" text-anchor="middle" font-size="10" fill="#7c3aed">SKILL.md</text>
+      <rect x="888" y="90" width="110" height="24" rx="5" fill="#fff" stroke="#e9d5ff" stroke-width="1"/>
+      <text x="943" y="106" text-anchor="middle" font-size="10" fill="#7c3aed">LEARNINGS.md</text>
+      <text x="768" y="134" font-size="10" fill="#64748b">phases/ follow-up-check, collect-accounts,</text>
+      <text x="768" y="148" font-size="10" fill="#64748b">search, tracker-update, eod-check</text>
+      <text x="768" y="174" font-size="10" fill="#94a3b8">Source = "On-Demand" prospects only</text>
+
+      <!-- Shared Rules -->
+      <rect x="370" y="20" width="320" height="190" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+      <text x="530" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Shared Rules (_shared/)</text>
+      <rect x="390" y="60" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="455" y="76" text-anchor="middle" font-size="10" fill="#b45309">messaging-framework</text>
+      <rect x="530" y="60" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="595" y="76" text-anchor="middle" font-size="10" fill="#b45309">linkedin-execution</text>
+      <rect x="390" y="90" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="455" y="106" text-anchor="middle" font-size="10" fill="#b45309">telegram-rules</text>
+      <rect x="530" y="90" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="595" y="106" text-anchor="middle" font-size="10" fill="#b45309">scoring-rubric</text>
+      <rect x="390" y="120" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="455" y="136" text-anchor="middle" font-size="10" fill="#b45309">product-rules</text>
+      <rect x="530" y="120" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="595" y="136" text-anchor="middle" font-size="10" fill="#b45309">seller-context</text>
+      <rect x="390" y="150" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="455" y="166" text-anchor="middle" font-size="10" fill="#b45309">learnings-ops</text>
+      <rect x="530" y="150" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="595" y="166" text-anchor="middle" font-size="10" fill="#b45309">meeting-booking</text>
+      <rect x="390" y="180" width="130" height="22" rx="4" fill="#fff" stroke="#fde68a" stroke-width="1"/>
+      <text x="455" y="196" text-anchor="middle" font-size="10" fill="#b45309">credentials</text>
+
+      <!-- Arrows: Tasks → Shared Rules -->
+      <path d="M310 110 L370 110" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ah)"/>
+      <path d="M750 110 L690 110" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ah)"/>
+
+      <!-- ===== ROW 2: Tracker ===== -->
+      <rect x="340" y="260" width="380" height="60" rx="12" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+      <text x="530" y="285" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">freshworks_prospecting_hub.xlsx</text>
+      <text x="530" y="305" text-anchor="middle" font-size="10" fill="#64748b">Source column splits ownership: "Weekly" vs "On-Demand"</text>
+      <!-- Daily → Tracker -->
+      <path d="M170 190 L170 290 L340 290" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ah-blue)"/>
+      <!-- On-Demand → Tracker -->
+      <path d="M890 190 L890 290 L720 290" fill="none" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#ah-purple)"/>
+
+      <!-- ===== ROW 3: Telegram | Keith (approval) | Chrome/LinkedIn ===== -->
+
+      <!-- Telegram Bot -->
+      <rect x="30" y="380" width="260" height="70" rx="12" fill="#ecfeff" stroke="#06b6d4" stroke-width="2"/>
+      <text x="160" y="405" text-anchor="middle" font-size="13" font-weight="700" fill="#0e7490">Telegram Bot</text>
+      <text x="160" y="423" text-anchor="middle" font-size="10" fill="#64748b">Short-polling (timeout=0) · 60-min wait</text>
+      <text x="160" y="438" text-anchor="middle" font-size="10" fill="#64748b">Reply-to-message matching</text>
+      <!-- Daily → Telegram -->
+      <path d="M80 190 L80 380" fill="none" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#ah-cyan)"/>
+      <!-- On-Demand → Telegram -->
+      <path d="M820 190 L820 340 L280 340 L280 395 L290 395" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ah-cyan)"/>
+
+      <!-- Keith (approval) -->
+      <rect x="350" y="385" width="220" height="32" rx="16" fill="#2563eb"/>
+      <text x="460" y="406" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Keith (approval via Telegram)</text>
+      <!-- Keith ↔ Telegram (bidirectional shown as line) -->
+      <path d="M350 401 L290 401" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ah-blue)"/>
+
+      <!-- Chrome / LinkedIn -->
+      <rect x="790" y="380" width="240" height="70" rx="12" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+      <text x="910" y="405" text-anchor="middle" font-size="13" font-weight="700" fill="#be185d">Chrome · LinkedIn</text>
+      <text x="910" y="423" text-anchor="middle" font-size="10" fill="#64748b">Sales Navigator · Profile checks</text>
+      <text x="910" y="438" text-anchor="middle" font-size="10" fill="#64748b">Connection requests · Messaging</text>
+      <!-- Daily → Chrome (dashed — uses LinkedIn for execution) -->
+      <path d="M250 190 L250 345 L800 345 L800 380" fill="none" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ah-pink)"/>
+      <!-- On-Demand → Chrome -->
+      <path d="M960 190 L960 380" fill="none" stroke="#ec4899" stroke-width="1.5" marker-end="url(#ah-pink)"/>
+
+      <!-- ===== ROW 4: EOD Audit ===== -->
+      <rect x="370" y="460" width="280" height="60" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="510" y="485" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">EOD Audit Task</text>
+      <text x="510" y="503" text-anchor="middle" font-size="10" fill="#94a3b8">6pm daily · Reviews transcripts · Telegram digest</text>
+      <!-- EOD reads Tracker -->
+      <path d="M510 460 L510 320 L530 320" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ah-slate)"/>
+      <!-- EOD → Telegram (sends digest) -->
+      <path d="M370 490 L160 490 L160 450" fill="none" stroke="#06b6d4" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ah-cyan)"/>
+
+      <!-- Labels for connection types -->
+      <text x="530" y="235" text-anchor="middle" font-size="9" fill="#94a3b8" font-style="italic">both tasks read &amp; write</text>
+      <text x="530" y="545" text-anchor="middle" font-size="9" fill="#94a3b8" font-style="italic">solid = primary connection · dashed = shared/secondary</text>
+    </svg>
+  </div>
+
+  <h2>File Structure</h2>
+  <div class="card" style="font-size:13px;color:#475569;font-family:monospace;line-height:2;">
+    Scheduled/<br>
+    &nbsp;&nbsp;daily-linkedin-prospecting/ &nbsp; <span style="color:#2563eb;">&#9679;</span> Weekly cycle task<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;SKILL.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Main task spec (13 steps)<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;LEARNINGS.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Outcome patterns<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;phases/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; scheduling-rules, follow-up-seq, search, ...<br>
+    &nbsp;&nbsp;on-demand-outreach/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:#7c3aed;">&#9679;</span> Manual trigger task<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;SKILL.md, LEARNINGS.md, phases/<br>
+    &nbsp;&nbsp;_shared/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:#d97706;">&#9679;</span> Both tasks read these<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;messaging-framework.md &nbsp; Templates A–I, rules, checklist<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;linkedin-execution.md &nbsp;&nbsp; 7-step approval sequence<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;telegram-rules.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Polling, reply matching<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;scoring-rubric.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 14-point ICP scoring<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;product-rules.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Limits, routing, verticals<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;learnings-ops.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Shared operational learnings<br>
+    &nbsp;&nbsp;freshworks_prospecting_hub.xlsx &nbsp; Master tracker<br>
+    &nbsp;&nbsp;eod-outreach-audit/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:#94a3b8;">&#9679;</span> 6pm daily audit task
+  </div>
+</div>
+
+<!-- ===================== 3. OUTREACH FLOW ===================== -->
+<div class="section" id="sec-flow">
+  <h1>Outreach Flow</h1>
+  <p class="subtitle">The complete prospect lifecycle from first contact to meeting or close.</p>
+
+  <div class="timeline">
+    <div class="tl-item green">
+      <h4>New Prospect</h4>
+      <div class="timing">Day 0</div>
+      <div class="desc">Sourced from Sales Navigator. Scored on 14-point ICP rubric. Keith approves shortlist via Telegram.</div>
+    </div>
+    <div class="tl-item">
+      <h4>A — Connection Sent</h4>
+      <div class="timing">Day 0 · Template A · Check daily</div>
+      <div class="desc">Connection note sent (max 300 chars, social proof only, NO meeting CTA). Agent checks each profile daily for 1st-degree badge. If not accepted after 7 days → No Response.</div>
+    </div>
+    <div class="tl-item">
+      <h4>B — Day 3 Message</h4>
+      <div class="timing">Day 3 after acceptance · Template B</div>
+      <div class="desc">First real message. WHY YOU / WHY NOW + social proof + 2 specific date CTAs. Max 3 sentences. "perhaps we can speak Tue or Thu, 2–4pm SGT?"</div>
+    </div>
+    <div class="tl-item">
+      <h4>Day 7 Nudge</h4>
+      <div class="timing">Day 7 · Template C · Fresh angle only</div>
+      <div class="desc">New signal about the company or their industry. NOT a rehash of Day 3. Max 2 sentences. No "just following up."</div>
+    </div>
+    <div class="tl-item amber">
+      <h4>Day 14 Break-up</h4>
+      <div class="timing">Day 14 · Template D · Final touch</div>
+      <div class="desc">Three parts: (1) soft opt-out, (2) peer reference with real companies, (3) 15-min CTA. Warm, zero-pressure tone.</div>
+    </div>
+    <div class="tl-item red">
+      <h4>Cycle Complete</h4>
+      <div class="timing">Day 21+ · No reply after Day 14</div>
+      <div class="desc">Sequence ended. If prospect went silent after objection path + 7 days cooling → eligible for re-engage.</div>
+    </div>
+    <div class="tl-item purple">
+      <h4>Objection Path (D → E)</h4>
+      <div class="timing">When prospect replies with objection · Templates G/H</div>
+      <div class="desc">Keith classifies the reply. Agent drafts Template G (acknowledge + social proof + soft CTA). If no reply in 3 days → break-up. 3 more days → Cycle Complete.</div>
+    </div>
+    <div class="tl-item cyan">
+      <h4>F — Re-engage</h4>
+      <div class="timing">7+ days after Cycle Complete · Template I</div>
+      <div class="desc">Ultra low-commitment: "just 20 min to see if there's a fit." No product, no re-argument. 14-day reply window → X - Closed if no response.</div>
+    </div>
+    <div class="tl-item green">
+      <h4>Meeting Booked</h4>
+      <div class="timing">Any stage · When prospect agrees</div>
+      <div class="desc">Calendar invite sent via Google Calendar. Zoom link included. Prospect exits sequence permanently.</div>
+    </div>
+  </div>
+
+  <h2>Stage Timing Reference</h2>
+  <table>
+    <thead><tr><th>Stage</th><th>Time to Next</th><th>Template</th><th>If No Reply</th></tr></thead>
+    <tbody>
+      <tr><td>Connection Sent</td><td>Check daily, 7 days max</td><td>A</td><td>→ No Response</td></tr>
+      <tr><td>Day 3 Sent</td><td>4 days</td><td>B</td><td>→ Day 7</td></tr>
+      <tr><td>Day 7 Sent</td><td>7 days</td><td>C</td><td>→ Day 14</td></tr>
+      <tr><td>Day 14 Sent</td><td>7 days</td><td>D</td><td>→ Cycle Complete</td></tr>
+      <tr><td>Objection Reply</td><td>3 days</td><td>G</td><td>→ Objection Follow-up</td></tr>
+      <tr><td>Objection Follow-up</td><td>3 days</td><td>D (tone)</td><td>→ Cycle Complete</td></tr>
+      <tr><td>Re-engage Sent</td><td>14 days</td><td>I</td><td>→ X - Closed</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ===================== 4. TEMPLATES ===================== -->
+<div class="section" id="sec-templates">
+  <h1>Message Templates &amp; Examples</h1>
+  <p class="subtitle">Real examples for each phase. Click any card to expand.</p>
+
+  <!-- Template A -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#eff6ff;color:#2563eb;">A</div>
+      <h3>Connection Note <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#eff6ff;color:#2563eb;">≤ 300 chars · No CTA · No meeting language</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">Pure connection intent. Social proof + "keen to connect." One sentence + sign-off.</div>
+    <div class="expand-content">
+      <h3>SG Example</h3>
+      <div class="msg-example good">Hi Bishanda, banks in SG have been rethinking IT asset visibility — keen to connect.
+
+Keith, Freshworks.</div>
+      <h3>ID Example (Female)</h3>
+      <div class="msg-example good">Bu Hana, FSI banks in Indonesia have been rethinking CMDB visibility — keen to connect and exchange notes.
+
+Keith, Freshworks.</div>
+      <h3>With Keith's Context (On-Demand)</h3>
+      <div class="msg-example good">Hi Darren, heard SATS has been modernising IT ops — keen to connect.
+
+Keith, Freshworks.</div>
+    </div>
+  </div>
+
+  <!-- Template B -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#eff6ff;color:#2563eb;">B</div>
+      <h3>Day 3 — First Message <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#eff6ff;color:#2563eb;">≤ 3 sentences · 2 date CTAs</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">WHY YOU / WHY NOW + social proof + two specific time slots.</div>
+    <div class="expand-content">
+      <h3>SG Example</h3>
+      <div class="msg-example good">[Name], saw [Company] has been [specific thing] — [industry] teams in SG have been exploring similar.
+
+Perhaps we can speak Tue or Thu, 2–4pm SGT?
+
+Keith, Freshworks.</div>
+      <h3>ID Example</h3>
+      <div class="msg-example good">Pak [Name], saw [Company] has been [specific thing] — [industry] companies in Indonesia have been looking at this too.
+
+Perhaps we can speak Tue or Thu, 1–3pm JKT?
+
+Keith, Freshworks.</div>
+      <h3>On-Demand (shorter)</h3>
+      <div class="msg-example good">[Name], [one sharp line about their company/context].
+
+Free Tue or Thu, 2–4pm SGT for a chat?
+
+Keith, Freshworks.</div>
+    </div>
+  </div>
+
+  <!-- Template C -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#eff6ff;color:#2563eb;">C</div>
+      <h3>Day 7 — Nudge <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#eff6ff;color:#2563eb;">≤ 2 sentences · Fresh angle only</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">New signal. NOT a rehash. No "just following up."</div>
+    <div class="expand-content">
+      <div class="msg-example good">[Name], noticed [Company] just [fresh signal]. Curious if [relevant question tied to what you do]?
+
+Keith, Freshworks.</div>
+      <h3>Holiday Variant (Lebaran)</h3>
+      <div class="msg-example good">Pak Andi,
+Selamat Idul Fitri! Perhaps we can speak after your holiday — Thu 26 Mar or Mon 30 Mar, 1–3pm JKT?
+
+Keith, Freshworks.</div>
+    </div>
+  </div>
+
+  <!-- Template D -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#fffbeb;color:#d97706;">D</div>
+      <h3>Day 14 — Break-up Text <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#fffbeb;color:#d97706;">3 parts · Soft opt-out · Peer reference · 15-min CTA</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">Each idea is its own paragraph. Warm, zero-pressure.</div>
+    <div class="expand-content">
+      <h3>SG Example</h3>
+      <div class="msg-example good">[Name], wanted to check in one last time — if now isn't the right time to explore this, I completely understand.
+
+Companies like [Peer 1] and [Peer 2] have used Freshworks to [specific outcome, e.g. "consolidate their CX stack and cut resolution times significantly"].
+
+Would love to quickly explore whether something similar makes sense for [Company] — open to a 15-min chat Tue or Thu, 2–4pm SGT?
+
+Keith, Freshworks.</div>
+    </div>
+  </div>
+
+  <!-- Template G -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#faf5ff;color:#7c3aed;">G</div>
+      <h3>Objection Reply <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#faf5ff;color:#7c3aed;">≤ 4 sentences · Acknowledge → Social Proof → Soft CTA</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">Never argue. Validate, pivot to peers, soft ask.</div>
+    <div class="expand-content">
+      <h3>Budget/Priority (Real Example — Saleem, M1)</h3>
+      <div class="msg-example good">Appreciate the candour, Saleem.
+
+TCO is actually why a lot of your telco peers in the region choose us — significant savings on total cost of ownership. And the use case you mentioned sounds like an easy fit.
+
+Perhaps we can speak Wed 18 Mar or Mon 23 Mar, 2–4pm SGT?
+
+Keith, Freshworks.</div>
+      <h3>Vendor Lock-in</h3>
+      <div class="msg-example good">Appreciate the reply, [Name] — makes sense, ServiceNow is well established.
+
+Logistics teams in SG have actually been running Freshservice alongside ServiceNow for specific use cases — particularly around asset discovery and CMDB. Not a rip-and-replace conversation at all.
+
+Worth comparing notes? Free Tue or Thu, 2–4pm SGT?
+
+Keith, Freshworks.</div>
+    </div>
+  </div>
+
+  <!-- Template I -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#ecfeff;color:#0e7490;">I</div>
+      <h3>Re-engage (Post-Cycle) <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#ecfeff;color:#0e7490;">≤ 2 sentences · Ultra low-commitment</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">No product, no social proof, no re-argument. Pure "is this worth exploring?"</div>
+    <div class="expand-content">
+      <div class="msg-example good">Saleem, completely understand if this isn't a priority right now.
+
+Would it make sense to do a quick 20-min call just to see if there's even a fit worth exploring? No prep needed on your end.
+
+Keith, Freshworks.</div>
+    </div>
+  </div>
+
+  <!-- Template H -->
+  <div class="card expandable" onclick="this.classList.toggle('open')">
+    <div class="card-header">
+      <div class="icon" style="background:#f0fdf4;color:#16a34a;">H</div>
+      <h3>Positive / Timing Reply <span class="expand-icon">▸</span></h3>
+      <span class="tag" style="background:#f0fdf4;color:#16a34a;">≤ 3 sentences · Ask for email · Offer 2 slots</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;">Fast path to booking. Sign-off is just "Keith" (not "Keith, Freshworks.").</div>
+    <div class="expand-content">
+      <h3>Prospect says "sure, when?"</h3>
+      <div class="msg-example good">Great — Tue or Thu, 2–4pm SGT work? Drop me your email and I'll send an invite.
+
+Keith</div>
+      <h3>Prospect says "Thursday 2pm works"</h3>
+      <div class="msg-example good">Perfect, Thursday 2pm it is. Drop me your email and I'll send a calendar invite.
+
+Keith</div>
+      <h3>Holiday + Timing (Real — Arifiandy, BRI)</h3>
+      <div class="msg-example good">Pak Arifiandy,
+Selamat Lebaran! Would Thu 26 or Fri 27 Mar, 3pm JKT work? Drop me your email and I'll send an invite.
+
+Keith - Freshworks</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 5. DO'S & DON'TS ===================== -->
+<div class="section" id="sec-rules">
+  <h1>Do's &amp; Don'ts</h1>
+  <p class="subtitle">Hard rules the bot follows. Learned from real mistakes.</p>
+
+  <h2>Messaging Rules</h2>
+  <div class="do-dont">
+    <div class="do-col">
+      <h4>DO</h4>
+      <ul>
+        <li>"banks in SG have been rethinking IT asset visibility"</li>
+        <li>"keen to connect" / "keen to connect and exchange notes"</li>
+        <li>"perhaps we can speak Tue or Thu, 2–4pm SGT?"</li>
+        <li>"free Wed for a chat?"</li>
+        <li>Use "Pak [First Name]" for Indonesian males</li>
+        <li>Use "Bu [First Name]" for Indonesian females</li>
+        <li>Use JKT timezone for Indonesian prospects</li>
+        <li>Every paragraph starts with a capital letter</li>
+        <li>Blank line between each paragraph</li>
+        <li>Em-dashes (—) for rhythm</li>
+        <li>Use contractions: "you're", "we've", "it's"</li>
+      </ul>
+    </div>
+    <div class="dont-col">
+      <h4>DON'T</h4>
+      <ul>
+        <li>"a few [industry] IT leaders"</li>
+        <li>"[Company] is on our radar" / "is a natural fit"</li>
+        <li>"Worth connecting." / "Worth reconnecting."</li>
+        <li>"Would Tue work for a quick 20 mins?"</li>
+        <li>"Happy to spend 20 mins exploring"</li>
+        <li>"just following up" / "circling back" / "wanted to check in"</li>
+        <li>"I hope this finds you well" / "I came across your profile"</li>
+        <li>Pain language: "challenge", "struggle", "difficult", "problem"</li>
+        <li>Role references in connection notes</li>
+        <li>Time slots in connection notes (Template A)</li>
+        <li>Product names in connection notes</li>
+        <li>Stacking 3+ acronyms in one sentence</li>
+        <li>"work best for you?" — formal scheduling language</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Process Rules</h2>
+  <div class="rule-card" style="border-left:4px solid #dc2626;">
+    <div class="rule-num bg-red">1</div>
+    <div><h4>Telegram Approval is Absolute</h4><p>Every LinkedIn message requires Keith's explicit Telegram approval BEFORE sending. Enforced in 4 layers (task prompt, SKILL.md, linkedin-execution.md, learnings). No "implied approval." Survives context compaction.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #dc2626;">
+    <div class="rule-num bg-red">2</div>
+    <div><h4>Reply Ownership is Keith's</h4><p>When a prospect replies: agent copies exact text → shows Keith → waits. Agent does NOT classify, does NOT update tracker, does NOT draft a response. Keith decides everything.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #d97706;">
+    <div class="rule-num bg-amber">3</div>
+    <div><h4>Source Column is Sacred</h4><p>"Weekly" = daily task owns it. "On-Demand" = on-demand task owns it. Never blank. Never cross-managed.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #d97706;">
+    <div class="rule-num bg-amber">4</div>
+    <div><h4>Close All Windows Before Composing</h4><p>Before composing for a new prospect, close ALL open LinkedIn messaging windows. On Apr 2, a message for Dwi was sent to Teck Guan via an open floating widget.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #2563eb;">
+    <div class="rule-num bg-blue">5</div>
+    <div><h4>Short-Polling Only (timeout=0)</h4><p>Both tasks share one Telegram bot. Always timeout=0. Long-polling causes HTTP 409 Conflict. 60-minute max wait on all interactions.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #2563eb;">
+    <div class="rule-num bg-blue">6</div>
+    <div><h4>Per-Profile Acceptance Check</h4><p>Do NOT use "Sent Invitations" page (misses with 10+ pending). Visit each profile, check 1st-degree badge.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #16a34a;">
+    <div class="rule-num bg-green">7</div>
+    <div><h4>Next Action Date is Critical</h4><p>After every stage transition, set Next Action Date. Without it, prospects fall through cracks. Objection reply → +3 days. Day 3 → +4 days. Day 14 → +7 days. Re-engage → +14 days.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #16a34a;">
+    <div class="rule-num bg-green">8</div>
+    <div><h4>Oldest Prospects First</h4><p>Sort by Last Touched ascending before processing. Prevents context exhaustion from dropping overdue prospects.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #7c3aed;">
+    <div class="rule-num bg-purple">9</div>
+    <div><h4>Pre-Send Checklist on Every Draft</h4><p>ASEAN cultural checks, formatting, capitalisation, WHY YOU/WHY NOW, Cialdini principle, CTA tone, banned phrases. If ANY check fails → rewrite.</p></div>
+  </div>
+  <div class="rule-card" style="border-left:4px solid #7c3aed;">
+    <div class="rule-num bg-purple">10</div>
+    <div><h4>Re-engage Escalation Warning</h4><p>Cost-objection prospects may escalate if re-engaged. Recommend CLOSE over SEND. Saleem (M1) doubled down with "lets not waste time" after Template I.</p></div>
+  </div>
+
+  <h2>ASEAN Cultural Rules</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Rule</th><th>Singapore</th><th>Indonesia</th></tr></thead>
+      <tbody>
+        <tr><td>Honorifics</td><td>First name only</td><td>Pak [First Name] (male) · Bu [First Name] (female)</td></tr>
+        <tr><td>Timezone in CTA</td><td>SGT (UTC+8)</td><td>JKT (UTC+7) — convert Keith's slots</td></tr>
+        <tr><td>Opening tone</td><td colspan="2">No pain/challenge language. Lead with social proof or positive observation.</td></tr>
+        <tr><td>Chinese names</td><td colspan="2">"Teck Guan Yeo" → address as "Teck Guan" (NEVER just "Teck"). Given = first two words.</td></tr>
+        <tr><td>Holiday greetings</td><td>"Happy Deepavali!" / "Happy CNY!"</td><td>"Selamat Idul Fitri!" / "Selamat Natal!"</td></tr>
+        <tr><td>Day 7+ on holidays</td><td colspan="2">Holiday greeting IS the message. Don't re-pitch. Suggest post-holiday slots.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== 6. REPORT CARD ===================== -->
+<div class="section" id="sec-report">
+  <h1>Report Card — March 2026</h1>
+  <p class="subtitle">Performance metrics from the first month of prospecting.</p>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="kpi-card"><div class="value">37</div><div class="label">Total Prospects</div></div>
+    <div class="kpi-card"><div class="value">27.6%</div><div class="label">Acceptance Rate</div></div>
+    <div class="kpi-card"><div class="value">10.3%</div><div class="label">Reply Rate</div></div>
+    <div class="kpi-card"><div class="value">2</div><div class="label">Meetings Booked</div></div>
+  </div>
+
+  <h2>Conversion Funnel</h2>
+  <div class="card">
+    <div class="funnel-step"><div class="funnel-label">Connection Sent</div><div class="funnel-bar" style="width:100%;background:#2563eb;">29</div><div class="funnel-pct">100%</div></div>
+    <div class="funnel-step"><div class="funnel-label">Accepted</div><div class="funnel-bar" style="width:27.6%;background:#3b82f6;">8</div><div class="funnel-pct">27.6%</div></div>
+    <div class="funnel-step"><div class="funnel-label">Day 3 Sent</div><div class="funnel-bar" style="width:27.6%;background:#60a5fa;">8</div><div class="funnel-pct">27.6%</div></div>
+    <div class="funnel-step"><div class="funnel-label">Day 7 Sent</div><div class="funnel-bar" style="width:13.8%;background:#93c5fd;">4</div><div class="funnel-pct">13.8%</div></div>
+    <div class="funnel-step"><div class="funnel-label">Replied</div><div class="funnel-bar" style="width:10.3%;background:#f59e0b;">3</div><div class="funnel-pct">10.3%</div></div>
+    <div class="funnel-step"><div class="funnel-label">Meeting Booked</div><div class="funnel-bar" style="width:6.9%;background:#10b981;">2</div><div class="funnel-pct">6.9%</div></div>
+  </div>
+
+  <h2>Key Wins</h2>
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid #10b981;">
+      <h3>Yosua Pangihutan Sagala</h3>
+      <p style="font-size:13px;color:#475569;">PT Bank Raya Indonesia · Score: 11/10<br>Same-day acceptance → Day 3 → timing reply (Lebaran) → meeting booked Mar 26.<br><strong>10 days to meeting.</strong></p>
+    </div>
+    <div class="card" style="border-left:4px solid #10b981;">
+      <h3>Arifiandy Permata Veithzal</h3>
+      <p style="font-size:13px;color:#475569;">PT Bank Rakyat Indonesia (BRI) · Score: 10/10<br>Accepted Day 2 → timing reply (Lebaran) → meeting booked Mar 27, 3:30pm JKT.<br><strong>11 days to meeting.</strong></p>
+    </div>
+  </div>
+
+  <h2>Efficiency Metrics</h2>
+  <div class="grid-3">
+    <div class="kpi-card"><div class="value">1.3d</div><div class="label">Avg Days to Acceptance</div></div>
+    <div class="kpi-card"><div class="value">10.5d</div><div class="label">Avg Days to Meeting</div></div>
+    <div class="kpi-card"><div class="value">~45</div><div class="label">Total Messages Sent</div></div>
+    <div class="kpi-card"><div class="value">12</div><div class="label">Active Outreach Days</div></div>
+    <div class="kpi-card"><div class="value">0%</div><div class="label">InMail Nudge Conversion</div></div>
+    <div class="kpi-card"><div class="value">4</div><div class="label">Connection Note Violations</div></div>
+  </div>
+
+  <h2>Pipeline by Stage</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Stage</th><th>Count</th><th>% of Total</th></tr></thead>
+      <tbody>
+        <tr><td>No Response</td><td>15</td><td>40.5%</td></tr>
+        <tr><td>A - Connection Sent</td><td>5</td><td>13.5%</td></tr>
+        <tr><td>Nudge Sent</td><td>4</td><td>10.8%</td></tr>
+        <tr><td>Day 14 Sent</td><td>3</td><td>8.1%</td></tr>
+        <tr><td>Day 3 / Day 7 Sent</td><td>4</td><td>10.8%</td></tr>
+        <tr style="background:#f0fdf4;"><td>Meeting Booked</td><td>2</td><td>5.4%</td></tr>
+        <tr><td>X - Dropped</td><td>2</td><td>5.4%</td></tr>
+        <tr><td>Cycle Complete / Re-engage / Other</td><td>2</td><td>5.4%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Geography &amp; Industry</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>By Country</h3>
+      <div style="margin:12px 0;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div style="width:59%;height:24px;background:#2563eb;border-radius:4px;"></div>
+          <span style="font-size:12px;color:#64748b;">SG — 19 (51%)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:49%;height:24px;background:#7c3aed;border-radius:4px;"></div>
+          <span style="font-size:12px;color:#64748b;">ID — 18 (49%)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Top Industries</h3>
+      <table>
+        <tbody>
+          <tr><td>FSI / Banking</td><td><strong>13</strong></td></tr>
+          <tr><td>Telecommunications</td><td><strong>5</strong></td></tr>
+          <tr><td>Conglomerate</td><td><strong>4</strong></td></tr>
+          <tr><td>Mining / Energy</td><td><strong>4</strong></td></tr>
+          <tr><td>Manufacturing</td><td><strong>3</strong></td></tr>
+          <tr><td>Other</td><td><strong>8</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 7. LEARNINGS ===================== -->
+<div class="section" id="sec-learnings">
+  <h1>Learnings Log</h1>
+  <p class="subtitle">61 operational learnings across 8 categories. Key patterns from the first month.</p>
+
+  <h2>Critical Mistakes &amp; Fixes</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Mistake</th><th>Impact</th><th>Fix</th><th>Risk Level</th></tr></thead>
+    <tbody>
+      <tr><td>Apr 1</td><td>6 connections sent without Telegram approval</td><td>Critical — unsanctioned outreach</td><td>4-layer defense-in-depth</td><td><span class="tag tag-critical">Critical</span></td></tr>
+      <tr><td>Apr 2</td><td>Wrong-thread message (Dwi → Teck Guan)</td><td>Wrong prospect received message</td><td>Close-all-windows rule</td><td><span class="tag tag-high">High</span></td></tr>
+      <tr><td>Apr 2</td><td>Duplicate InMail sent to Dwi</td><td>Double-send, unprofessional</td><td>Close-all-windows rule</td><td><span class="tag tag-high">High</span></td></tr>
+      <tr><td>Mar 23</td><td>Arjun tracker updated without Keith's OK</td><td>Unauthorized stage change</td><td>Reply ownership rule</td><td><span class="tag tag-critical">Critical</span></td></tr>
+      <tr><td>Mar 13–23</td><td>12 prospects missed for 6–11 days</td><td>Lost momentum with warm leads</td><td>Per-profile acceptance check</td><td><span class="tag tag-medium">Fixed</span></td></tr>
+      <tr><td>Mar 16</td><td>Time-slot CTAs in 4 connection notes</td><td>Violated Template A rules</td><td>Pre-send checklist</td><td><span class="tag tag-medium">Fixed</span></td></tr>
+      <tr><td>Mar 13</td><td>Prem Pal Gangwar — 5 violations in 1 message</td><td>Pain language, filler, no CTA, wall of text</td><td>Pre-send checklist created</td><td><span class="tag tag-medium">Fixed</span></td></tr>
+      <tr><td>Apr 7</td><td>Lowercase paragraph starts in draft</td><td>Keith had to correct twice</td><td>Capitalisation rule added</td><td><span class="tag tag-low">Fixed</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Key Sales Patterns</h2>
+  <div class="card">
+    <h3>What Worked</h3>
+    <div style="font-size:13px;color:#475569;line-height:1.8;">
+      <strong>Lebaran timing hook:</strong> Both meetings booked (Yosua, Arifiandy) used holiday greetings + post-holiday slots. Cultural touch converted.<br>
+      <strong>FSI/Banking angle:</strong> "Banks in SG/ID have been rethinking CMDB visibility" — strongest social proof opener. 13 of 37 prospects are FSI.<br>
+      <strong>Same-day acceptance:</strong> Avg 1.3 days to acceptance. Fast movers get Day 3 within 24 hours of acceptance for maximum relevance.<br>
+      <strong>ComfortDelGro proof point:</strong> "Saved 50% on ServiceNow costs after 6 years" — hard data beats generic claims on cost objections.
+    </div>
+  </div>
+  <div class="card">
+    <h3>What Didn't Work</h3>
+    <div style="font-size:13px;color:#475569;line-height:1.8;">
+      <strong>InMail nudges:</strong> 0% conversion from 5 nudge InMails. Non-acceptors after 7 days rarely engage via InMail either.<br>
+      <strong>Re-engage on cost objections:</strong> Saleem (M1) escalated after Template I ("lets not waste time"). Cost-objection prospects may harden rather than soften on re-engage.<br>
+      <strong>Generic social proof:</strong> "A few IT leaders" landed flat. Specific category references ("banks in SG") vastly outperform generic ones.
+    </div>
+  </div>
+  <div class="card">
+    <h3>Operational Learnings Summary</h3>
+    <div style="font-size:13px;color:#475569;line-height:1.8;">
+      <strong>61 learnings logged</strong> across: Sales Nav navigation (36), Chrome/browser (7), LinkedIn navigation (6), Excel/tracker (4), Messaging (3), Telegram (1), Scheduling (2), Search (2).<br><br>
+      <strong>Top recurring themes:</strong> Reply ownership (9 entries), Telegram approval enforcement (8), Chinese name conventions (7), pre-send checklist (6), acceptance check methodology (5).
+    </div>
+  </div>
+
+  <h2>Automated Monitoring</h2>
+  <div class="card" style="border-left:4px solid #06b6d4;">
+    <h3>EOD Audit Task (NEW)</h3>
+    <p style="font-size:13px;color:#475569;">Runs 6pm SGT, Mon–Fri. Reads today's session transcripts, audits against all rules (approval, messaging, operational, process, sales approach), checks tracker integrity, and sends Keith a Telegram digest. Appends new undocumented issues to learnings automatically.</p>
+  </div>
+</div>
+
+<script>
+  // Nav switching
+  document.querySelectorAll('.nav a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('.nav a').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      link.classList.add('active');
+      const sec = document.getElementById('sec-' + link.dataset.section);
+      if (sec) sec.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

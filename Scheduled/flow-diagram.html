@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Prospecting Flow</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f9fb; color: #1a1a2e; padding: 24px; min-height: 100vh; }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 6px; color: #1a1a2e; }
+  .subtitle { text-align: center; font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .tab { padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; border: 1px solid #d1d5db; background: #fff; color: #6b7280; transition: all 0.2s; }
+  .tab:hover { border-color: #9ca3af; color: #374151; background: #f3f4f6; }
+  .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Overview */
+  .overview { display: flex; gap: 20px; align-items: flex-start; max-width: 1200px; margin: 0 auto; }
+  .track { flex: 1; min-width: 0; }
+  .shared-col { width: 240px; flex-shrink: 0; }
+
+  .track-header { padding: 12px 16px; border-radius: 10px 10px 0 0; font-weight: 700; font-size: 14px; text-align: center; color: #fff; }
+  .daily-header { background: #7c3aed; }
+  .ondemand-header { background: #0284c7; }
+  .shared-header { background: #d97706; }
+
+  .track-body { background: #fff; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 10px 10px; padding: 12px; }
+
+  .step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; background: #f9fafb; border: 1px solid #e5e7eb; transition: all 0.2s; cursor: default; position: relative; }
+  .step:hover { border-color: #c7d2fe; background: #f0f4ff; }
+
+  .step-num { font-size: 10px; font-weight: 800; color: #6b7280; background: #e5e7eb; border-radius: 4px; padding: 2px 6px; flex-shrink: 0; min-width: 18px; text-align: center; margin-top: 1px; }
+  .step-content { flex: 1; min-width: 0; }
+  .step-name { font-size: 12px; font-weight: 600; color: #1a1a2e; line-height: 1.3; }
+  .step-detail { font-size: 10px; color: #6b7280; margin-top: 2px; line-height: 1.3; }
+
+  .step-badge { font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+  .badge-mon { background: #ede9fe; color: #7c3aed; border: 1px solid #c4b5fd; }
+  .badge-daily { background: #d1fae5; color: #059669; border: 1px solid #6ee7b7; }
+  .badge-tg { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+  .badge-li { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+
+  .divider { border: none; border-top: 1px dashed #d1d5db; margin: 10px 0; }
+  .section-label { font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; padding-left: 4px; }
+
+  .shared-item { padding: 8px 10px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 6px; font-size: 11px; }
+  .shared-item .si-name { font-weight: 600; color: #b45309; font-size: 11px; }
+  .shared-item .si-desc { color: #6b7280; font-size: 10px; margin-top: 2px; }
+
+  /* Sequence view */
+  .sequence-flow { max-width: 700px; margin: 0 auto; }
+  .seq-stage { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .seq-stage::after { content: ''; position: absolute; bottom: -12px; left: 50%; width: 2px; height: 12px; background: #d1d5db; }
+  .seq-stage:last-child::after { display: none; }
+  .seq-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .seq-template { font-size: 11px; color: #b45309; font-weight: 600; margin-bottom: 4px; }
+  .seq-desc { font-size: 12px; color: #4b5563; line-height: 1.5; }
+  .seq-branch { display: flex; gap: 12px; margin-top: 10px; }
+  .seq-branch-item { flex: 1; background: #f9fafb; border-radius: 8px; padding: 10px; border: 1px solid #e5e7eb; }
+  .seq-branch-label { font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px; }
+  .seq-branch-desc { font-size: 11px; color: #4b5563; line-height: 1.4; }
+  .green { color: #059669; }
+  .red { color: #dc2626; }
+  .yellow { color: #b45309; }
+  .blue { color: #2563eb; }
+  .purple { color: #7c3aed; }
+
+  /* Templates view */
+  .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; max-width: 1200px; margin: 0 auto; }
+  .tmpl-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .tmpl-letter { font-size: 24px; font-weight: 800; float: left; margin-right: 12px; line-height: 1; }
+  .tmpl-name { font-size: 13px; font-weight: 700; color: #1a1a2e; }
+  .tmpl-when { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .tmpl-structure { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+  .tmpl-para { font-size: 11px; color: #4b5563; margin-bottom: 4px; padding-left: 8px; border-left: 2px solid #d1d5db; }
+  .tmpl-rule { font-size: 10px; color: #b45309; margin-top: 8px; font-weight: 600; }
+
+  /* Rules view */
+  .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1200px; margin: 0 auto; }
+  .rule-card { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .rule-card h3 { font-size: 13px; margin-bottom: 8px; }
+  .rule-card p, .rule-card li { font-size: 12px; color: #4b5563; line-height: 1.5; }
+  .rule-card ul { padding-left: 16px; }
+  .rule-card li { margin-bottom: 4px; }
+  .rule-emoji { font-size: 18px; margin-bottom: 6px; }
+
+  /* Stage tracker */
+  .stages-flow { max-width: 900px; margin: 0 auto; }
+  .stage-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .stage-code { font-family: monospace; font-size: 11px; background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e5e7eb; min-width: 200px; color: #2563eb; font-weight: 600; }
+  .stage-arrow { color: #9ca3af; font-size: 16px; flex-shrink: 0; }
+  .stage-meaning { font-size: 12px; color: #4b5563; flex: 1; }
+  .stage-terminal { border-color: #fca5a5; color: #721C24; background: #F8D7DA; }
+  .stage-active { border-color: #6ee7b7; color: #1B7A3D; background: #D5F5E3; }
+  .stage-waiting { border-color: #fcd34d; color: #856404; background: #FEF3CD; }
+  .stage-booked { border-color: #93c5fd; color: #004085; background: #CCE5FF; }
+
+  .legend { display: flex; gap: 16px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b7280; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-active { background: #1B7A3D; }
+  .dot-waiting { background: #856404; }
+  .dot-terminal { background: #721C24; }
+  .dot-booked { background: #004085; }
+</style>
+</head>
+<body>
+
+<h1>LinkedIn Prospecting System — Full Flow</h1>
+<p class="subtitle">Keith Liew · Freshworks · SG/ID Enterprise · Daily + On-Demand Tasks</p>
+
+<div class="tabs">
+  <div class="tab active" onclick="showView('overview')">Overview</div>
+  <div class="tab" onclick="showView('sequence')">Message Sequence</div>
+  <div class="tab" onclick="showView('templates')">Templates A–H</div>
+  <div class="tab" onclick="showView('stages')">Tracker Stages</div>
+  <div class="tab" onclick="showView('rules')">Key Rules</div>
+</div>
+
+<!-- ==================== OVERVIEW ==================== -->
+<div id="overview" class="view active">
+<div class="overview">
+
+  <!-- DAILY TASK -->
+  <div class="track">
+    <div class="track-header daily-header">Daily Task — Mon–Fri 9am SGT</div>
+    <div class="track-body">
+      <div class="section-label">Every Run</div>
+      <div class="step">
+        <span class="step-num">0</span>
+        <div class="step-content">
+          <div class="step-name">Load Knowledge + Resume Check</div>
+          <div class="step-detail">Read LEARNINGS, shared config, check run-state-today.md</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">1</span>
+        <div class="step-content">
+          <div class="step-name">Machine Guard</div>
+          <div class="step-detail">Verify freshworks-work-laptop marker</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div class="step-content">
+          <div class="step-name">Chrome Check</div>
+          <div class="step-detail">Verify Claude in Chrome extension active</div>
+        </div>
+        <span class="step-badge badge-li">CHROME</span>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <div class="step-content">
+          <div class="step-name">Determine Run Type</div>
+          <div class="step-detail">Mon → full cycle · Tue–Fri → follow-up only · Sat/Sun → skip</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Monday Only — New Outreach</div>
+
+      <div class="step">
+        <span class="step-num">4</span>
+        <div class="step-content">
+          <div class="step-name">Ask for Call Days</div>
+          <div class="step-detail">Telegram → Keith picks 2 days → store in Excel</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+        <span class="step-badge badge-mon">MON</span>
+      </div>
+      <div class="step">
+        <span class="step-num">5</span>
+        <div class="step-content">
+          <div class="step-name">Read Config</div>
+          <div class="step-detail">ICP Filters, Focused Accounts gate, tracker data</div>
+        </div>
+        <span class="step-badge badge-mon">MON</span>
+      </div>
+      <div class="step">
+        <span class="step-num">6</span>
+        <div class="step-content">
+          <div class="step-name">Search & Score</div>
+          <div class="step-detail">Sales Nav → Focused Account gate → scoring rubric</div>
+        </div>
+        <span class="step-badge badge-li">LINKEDIN</span>
+        <span class="step-badge badge-mon">MON</span>
+      </div>
+      <div class="step">
+        <span class="step-num">7</span>
+        <div class="step-content">
+          <div class="step-name">Draft & Approve</div>
+          <div class="step-detail">Template A (connection notes) · ASEAN honorifics · Pre-send checklist · Telegram digest</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+        <span class="step-badge badge-mon">MON</span>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Every Weekday — Follow-ups</div>
+
+      <div class="step">
+        <span class="step-num">8</span>
+        <div class="step-content">
+          <div class="step-name">Follow-up Check (5 stages)</div>
+          <div class="step-detail">Acceptance → Day 3 → Day 7 → Day 14 → Complete. Reply → Telegram alert → wait for Keith</div>
+        </div>
+        <span class="step-badge badge-li">LINKEDIN</span>
+        <span class="step-badge badge-tg">TG</span>
+        <span class="step-badge badge-daily">DAILY</span>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Wrap-up</div>
+
+      <div class="step">
+        <span class="step-num">9</span>
+        <div class="step-content">
+          <div class="step-name">Execute on LinkedIn</div>
+          <div class="step-detail">Send connections → send DMs → daily limits check</div>
+        </div>
+        <span class="step-badge badge-li">LINKEDIN</span>
+        <span class="step-badge badge-mon">MON</span>
+      </div>
+      <div class="step">
+        <span class="step-num">10</span>
+        <div class="step-content">
+          <div class="step-name">Update Tracker</div>
+          <div class="step-detail">Write all changes to Excel · Telegram confirmation</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+      </div>
+      <div class="step">
+        <span class="step-num">11</span>
+        <div class="step-content">
+          <div class="step-name">Log Effectiveness</div>
+          <div class="step-detail">LEARNINGS.md — real-time during run, final sweep here</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">12</span>
+        <div class="step-content">
+          <div class="step-name">Meeting Booking</div>
+          <div class="step-detail">If prospect confirmed → calendar + Zoom + Telegram</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED -->
+  <div class="shared-col">
+    <div class="track-header shared-header">Shared Modules</div>
+    <div class="track-body">
+      <div class="shared-item">
+        <div class="si-name">messaging-framework.md</div>
+        <div class="si-desc">Templates A–H, pre-send checklist, ASEAN rules, canonical stages</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">telegram-rules.md</div>
+        <div class="si-desc">Reply-to matching, collision prevention, polling intervals</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">product-rules.md</div>
+        <div class="si-desc">Regulated → Device42 only. Non-regulated → full ITSM. Daily limits</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">scoring-rubric.md</div>
+        <div class="si-desc">ICP scoring (0–10), tenure detection, exclusion rules</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">linkedin-execution.md</div>
+        <div class="si-desc">Browser automation procedures, execution order, bot detection</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">seller-context.md</div>
+        <div class="si-desc">Keith's role, Freshservice/Device42 product definitions</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">run-state.md</div>
+        <div class="si-desc">Checkpoint system for same-day resume (separate tables per task)</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">meeting-booking.md</div>
+        <div class="si-desc">Calendar invite + Zoom + LinkedIn confirm flow</div>
+      </div>
+      <div class="shared-item">
+        <div class="si-name">credentials.md</div>
+        <div class="si-desc">Telegram bot, Calendar ID, Zoom, tracker path</div>
+      </div>
+      <div class="shared-item" style="border-color: #fcd34d; margin-top: 12px;">
+        <div class="si-name">freshworks_prospecting_hub.xlsx</div>
+        <div class="si-desc">Master tracker — Prospect Tracker, ICP Filters, Focused Accounts sheets</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ON-DEMAND TASK -->
+  <div class="track">
+    <div class="track-header ondemand-header">On-Demand Task — Keith Triggers</div>
+    <div class="track-body">
+      <div class="section-label">Every Run — Check Existing First</div>
+      <div class="step">
+        <span class="step-num">0</span>
+        <div class="step-content">
+          <div class="step-name">Load Knowledge + Resume Check</div>
+          <div class="step-detail">Read LEARNINGS, shared config, check run-state-today.md</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">1</span>
+        <div class="step-content">
+          <div class="step-name">Machine Guard</div>
+          <div class="step-detail">Verify freshworks-work-laptop marker</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div class="step-content">
+          <div class="step-name">Chrome Check</div>
+          <div class="step-detail">Verify Claude in Chrome extension active</div>
+        </div>
+        <span class="step-badge badge-li">CHROME</span>
+      </div>
+      <div class="step" style="border-color: #fcd34d;">
+        <span class="step-num">3</span>
+        <div class="step-content">
+          <div class="step-name" style="color: #b45309;">Check Existing Prospects</div>
+          <div class="step-detail">Acceptances → Day 3 sent. Replies → copy exact text → Telegram → WAIT for Keith. Due follow-ups → draft & send. MUST complete before Step 4.</div>
+        </div>
+        <span class="step-badge badge-li">LINKEDIN</span>
+        <span class="step-badge badge-tg">TG</span>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">New Outreach</div>
+
+      <div class="step">
+        <span class="step-num">4</span>
+        <div class="step-content">
+          <div class="step-name">Collect Accounts from Keith</div>
+          <div class="step-detail">Telegram → "which accounts?" → Keith replies with account names</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+      </div>
+      <div class="step">
+        <span class="step-num">5</span>
+        <div class="step-content">
+          <div class="step-name">Search & Score</div>
+          <div class="step-detail">Sales Nav per account → duplicate check → score</div>
+        </div>
+        <span class="step-badge badge-li">LINKEDIN</span>
+      </div>
+      <div class="step">
+        <span class="step-num">6</span>
+        <div class="step-content">
+          <div class="step-name">Shortlist Approval</div>
+          <div class="step-detail">Telegram prospect cards → Keith approves/swaps/skips</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+      </div>
+      <div class="step">
+        <span class="step-num">7</span>
+        <div class="step-content">
+          <div class="step-name">Get Call Day Slots</div>
+          <div class="step-detail">Read from Excel first · ask Keith if empty</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">8</span>
+        <div class="step-content">
+          <div class="step-name">Draft & Approve</div>
+          <div class="step-detail">Template A (connections) + Template B (fast CTA) · ASEAN honorifics · Pre-send checklist</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Execute & Wrap-up</div>
+
+      <div class="step">
+        <span class="step-num">9</span>
+        <div class="step-content">
+          <div class="step-name">Execute on LinkedIn</div>
+          <div class="step-detail">Connections first → DMs second → limit checks → bot detection</div>
+        </div>
+        <span class="step-badge badge-li">LINKEDIN</span>
+      </div>
+      <div class="step">
+        <span class="step-num">10</span>
+        <div class="step-content">
+          <div class="step-name">Update Tracker</div>
+          <div class="step-detail">Write to Excel · Telegram confirmation</div>
+        </div>
+        <span class="step-badge badge-tg">TG</span>
+      </div>
+      <div class="step">
+        <span class="step-num">11</span>
+        <div class="step-content">
+          <div class="step-name">Schedule EOD Check</div>
+          <div class="step-detail">5pm SGT acceptance check · duplicate prevention via task_id</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">12</span>
+        <div class="step-content">
+          <div class="step-name">Log Effectiveness</div>
+          <div class="step-detail">LEARNINGS.md — real-time during run, final sweep here</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">13</span>
+        <div class="step-content">
+          <div class="step-name">Meeting Booking</div>
+          <div class="step-detail">If prospect confirmed → calendar + Zoom + Telegram</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== SEQUENCE ==================== -->
+<div id="sequence" class="view">
+<div class="sequence-flow">
+  <div class="seq-stage">
+    <div class="seq-title purple">1. Connection Request</div>
+    <div class="seq-template">Template A · ≤300 chars</div>
+    <div class="seq-desc">Peer signal → WHY YOU/WHY NOW → "Worth connecting." + sign-off. No product names. No CTA with time slots. ASEAN honorifics (Pak/Bu for Indonesia).</div>
+    <div class="seq-branch" style="margin-top: 12px;">
+      <div class="seq-branch-item">
+        <div class="seq-branch-label green">Accepted →</div>
+        <div class="seq-branch-desc">Move to Stage 2 (Day 3)</div>
+      </div>
+      <div class="seq-branch-item">
+        <div class="seq-branch-label yellow">3–6 days pending →</div>
+        <div class="seq-branch-desc">Non-acceptor nudge (under 200 chars)</div>
+      </div>
+      <div class="seq-branch-item">
+        <div class="seq-branch-label red">7+ days pending →</div>
+        <div class="seq-branch-desc">Mark "No Response" · High Priority → Template E InMail</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seq-stage">
+    <div class="seq-title blue">2. Day 3 Message (after acceptance)</div>
+    <div class="seq-template">Template B · ≤5 sentences</div>
+    <div class="seq-desc">WHY YOU + signal → regional use case → Hard CTA with 2 specific time slots. On-demand version: faster CTA, 2 paragraphs max.</div>
+    <div class="seq-branch" style="margin-top: 12px;">
+      <div class="seq-branch-item">
+        <div class="seq-branch-label green">Reply →</div>
+        <div class="seq-branch-desc">Copy exact text → Telegram → Keith decides → Template G or H</div>
+      </div>
+      <div class="seq-branch-item">
+        <div class="seq-branch-label yellow">No reply, due →</div>
+        <div class="seq-branch-desc">Move to Stage 3 (Day 7)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seq-stage">
+    <div class="seq-title blue">3. Day 7 Message</div>
+    <div class="seq-template">Template C · ≤4 sentences</div>
+    <div class="seq-desc">Fresh signal (news/post) → pain angle + use case → one question + sign-off. Same template for daily and on-demand.</div>
+    <div class="seq-branch" style="margin-top: 12px;">
+      <div class="seq-branch-item">
+        <div class="seq-branch-label green">Reply →</div>
+        <div class="seq-branch-desc">Same as above — Keith decides</div>
+      </div>
+      <div class="seq-branch-item">
+        <div class="seq-branch-label yellow">No reply, due →</div>
+        <div class="seq-branch-desc">Move to Stage 4 (Day 14)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seq-stage">
+    <div class="seq-title blue">4. Day 14 Message</div>
+    <div class="seq-template">Template D · ≤4 sentences</div>
+    <div class="seq-desc">Brief callback → 2 specific slots → ask for email to send calendar invite → sign-off.</div>
+    <div class="seq-branch" style="margin-top: 12px;">
+      <div class="seq-branch-item">
+        <div class="seq-branch-label green">Reply →</div>
+        <div class="seq-branch-desc">Keith decides</div>
+      </div>
+      <div class="seq-branch-item">
+        <div class="seq-branch-label red">7+ days, no reply →</div>
+        <div class="seq-branch-desc">Mark "X - Completed" · Cycle ends</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seq-stage" style="border-color: #fcd34d;">
+    <div class="seq-title yellow">Reply Handling (any stage)</div>
+    <div class="seq-template">Template G (objection) or H (positive)</div>
+    <div class="seq-desc" style="margin-bottom: 10px;">Agent NEVER classifies the reply. Copies exact text → shows Keith via Telegram → waits for instructions.</div>
+    <div class="seq-branch">
+      <div class="seq-branch-item">
+        <div class="seq-branch-label red">Objection →</div>
+        <div class="seq-branch-desc"><strong>Template G</strong>: Acknowledge → Social proof pivot (1–2 sentences) → Soft meeting ask. ≤4 sentences. This is outreach, not a sales call.</div>
+      </div>
+      <div class="seq-branch-item">
+        <div class="seq-branch-label green">Positive →</div>
+        <div class="seq-branch-desc"><strong>Template H</strong>: Confirm enthusiasm → ask for email → 2 slots. ≤3 sentences. Don't over-talk it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seq-stage" style="border-color: #6ee7b7;">
+    <div class="seq-title green">Meeting Booked</div>
+    <div class="seq-desc">Calendar invite via Google Calendar + Zoom link → LinkedIn confirm: "Done — calendar invite sent." → Tracker: "Meeting Booked"</div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== TEMPLATES ==================== -->
+<div id="templates" class="view">
+<div class="templates-grid">
+  <div class="tmpl-card">
+    <div class="tmpl-letter purple">A</div>
+    <div class="tmpl-name">Connection Note</div>
+    <div class="tmpl-when">First touch · ≤300 chars (target 220)</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Line 1: Social proof / peer signal</div>
+      <div class="tmpl-para">Line 2: WHY YOU / WHY NOW</div>
+      <div class="tmpl-para">Line 3: "Worth connecting." + "Keith, Freshworks."</div>
+      <div class="tmpl-rule">NO time slots · NO product names · Pak/Bu for Indonesian</div>
+    </div>
+  </div>
+  <div class="tmpl-card">
+    <div class="tmpl-letter blue">B</div>
+    <div class="tmpl-name">Day 3 — First Message</div>
+    <div class="tmpl-when">After acceptance · ≤5 sentences</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Para 1: WHY YOU — specific to their company/role</div>
+      <div class="tmpl-para">Para 2: WHY NOW + regional use case</div>
+      <div class="tmpl-para">Para 3: Hard CTA — 2 specific time slots</div>
+      <div class="tmpl-rule">On-demand: faster CTA, 2 paras max. Product names OK.</div>
+    </div>
+  </div>
+  <div class="tmpl-card">
+    <div class="tmpl-letter blue">C</div>
+    <div class="tmpl-name">Day 7 — Follow-up</div>
+    <div class="tmpl-when">No reply after Day 3 · ≤4 sentences</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Para 1: Fresh signal (company news, LinkedIn post)</div>
+      <div class="tmpl-para">Para 2: Pain angle + short use case</div>
+      <div class="tmpl-para">Para 3: One question + sign-off</div>
+      <div class="tmpl-rule">Same template for daily & on-demand (no faster CTA variant)</div>
+    </div>
+  </div>
+  <div class="tmpl-card">
+    <div class="tmpl-letter blue">D</div>
+    <div class="tmpl-name">Day 14 — Calendar CTA</div>
+    <div class="tmpl-when">No reply after Day 7 · ≤4 sentences</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Para 1: Brief callback to original reason</div>
+      <div class="tmpl-para">Para 2: Offer 2 specific slots</div>
+      <div class="tmpl-para">Para 3: Ask for email for calendar invite</div>
+      <div class="tmpl-rule">Last automated message before cycle ends</div>
+    </div>
+  </div>
+  <div class="tmpl-card">
+    <div class="tmpl-letter" style="color: #6b7280;">E</div>
+    <div class="tmpl-name">InMail — Non-acceptors</div>
+    <div class="tmpl-when">High Priority · 7+ days pending · 3 paras</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Para 1: Acknowledge request + company/role signal</div>
+      <div class="tmpl-para">Para 2: WHY NOW + use case</div>
+      <div class="tmpl-para">Para 3: 1–2 slots, soft close</div>
+      <div class="tmpl-rule">Only for High Priority Focused Account non-acceptors</div>
+    </div>
+  </div>
+  <div class="tmpl-card">
+    <div class="tmpl-letter" style="color: #6b7280;">F</div>
+    <div class="tmpl-name">Re-Approach</div>
+    <div class="tmpl-when">Previously contacted · different hook required</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Line 1: Fresh angle (new event, NOT old conversation)</div>
+      <div class="tmpl-para">Line 2: Different WHY NOW from original outreach</div>
+      <div class="tmpl-para">Line 3: "Worth reconnecting." + sign-off</div>
+      <div class="tmpl-rule">NEVER reference old messages. Different Cialdini principle.</div>
+    </div>
+  </div>
+  <div class="tmpl-card" style="border-color: #fcd34d;">
+    <div class="tmpl-letter yellow">G</div>
+    <div class="tmpl-name">Objection Reply</div>
+    <div class="tmpl-when">Prospect pushes back · ≤4 sentences</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Para 1: ACKNOWLEDGE & THANK (validate, don't argue)</div>
+      <div class="tmpl-para">Para 2: SOCIAL PROOF PIVOT (1–2 sentences MAX)</div>
+      <div class="tmpl-para">Para 3: SOFT MEETING ASK (explore/compare framing)</div>
+      <div class="tmpl-rule">Outreach ≠ sales call. Say enough to get 20 mins. No "but"/"however".</div>
+    </div>
+  </div>
+  <div class="tmpl-card" style="border-color: #6ee7b7;">
+    <div class="tmpl-letter green">H</div>
+    <div class="tmpl-name">Positive Reply</div>
+    <div class="tmpl-when">Prospect says yes · ≤3 sentences</div>
+    <div class="tmpl-structure">
+      <div class="tmpl-para">Para 1: Confirm enthusiasm briefly</div>
+      <div class="tmpl-para">Para 2: Ask for email + 2 slots if needed</div>
+      <div class="tmpl-rule">Don't over-talk. Sign off "Keith" (not "Keith, Freshworks.")</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== STAGES ==================== -->
+<div id="stages" class="view">
+<div class="stages-flow">
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot dot-active"></span> Active — automated follow-up continues</div>
+    <div class="legend-item"><span class="legend-dot dot-waiting"></span> Waiting — Keith decides next step</div>
+    <div class="legend-item"><span class="legend-dot dot-booked"></span> Meeting Booked — calendar sent</div>
+    <div class="legend-item"><span class="legend-dot dot-terminal"></span> Terminal — cycle ends</div>
+  </div>
+  <p style="text-align:center; font-size:11px; color:#9ca3af; margin-bottom:16px;">Colors match the Excel tracker's Sequence Stage column exactly.</p>
+
+  <div class="stage-row">
+    <div class="stage-code stage-active">A - Connection Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Connection request sent. Check for acceptance daily.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-active">Nudge Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Non-acceptor nudge sent (message). Wait 7 days, then mark No Response.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-active">B - Nudge InMail Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Non-acceptor nudge sent (InMail, High Priority). Wait 7 days, then mark No Response.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-active">B - Follow-up Day 3</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Day 3 message sent after acceptance. Check for reply; if none → Day 7.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-active">Day 3 Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Alias for above. Same behavior.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-active">Day 7 Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Day 7 message sent. Check for reply; if none → Day 14.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-active">Day 14 Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Day 14 message sent. If no reply after 7+ days → mark completed.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-waiting">Replied</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Prospect replied. Keith decides what to do next.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-waiting">D - Objection Reply Sent</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Template G reply sent. Check for reply; if none after 7+ days → soft follow-up.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-booked">Meeting Booked</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Meeting confirmed + calendar invite sent. No automated follow-up.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-terminal">No Response</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Non-acceptor after 7+ days. Cycle ends.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-terminal">X - Completed</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Full sequence completed with no reply. Cycle ends.</div>
+  </div>
+  <div class="stage-row">
+    <div class="stage-code stage-terminal">X - Dropped</div>
+    <span class="stage-arrow">→</span>
+    <div class="stage-meaning">Dropped by Keith. Cycle ends.</div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== RULES ==================== -->
+<div id="rules" class="view">
+<div class="rules-grid">
+  <div class="rule-card">
+    <div class="rule-emoji">⛔</div>
+    <h3 class="red">Reply Ownership Rule</h3>
+    <p>Agent NEVER classifies what a prospect's reply means. Only copies exact text → shows Keith via Telegram → waits for instructions. Keith decides if it's positive, negative, an objection, or something else.</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">🇮🇩</div>
+    <h3 class="yellow">ASEAN Honorifics</h3>
+    <ul>
+      <li>Indonesian male → <strong>"Pak [First Name]"</strong></li>
+      <li>Indonesian female → <strong>"Bu [First Name]"</strong></li>
+      <li>Gender unclear → first name only</li>
+      <li>Singaporean → first name only</li>
+      <li>No pain/challenge language. Ever.</li>
+    </ul>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">📱</div>
+    <h3 class="blue">Telegram Reply Matching</h3>
+    <p>Both tasks share one bot. Every outbound message captures <code style="background:#f3f4f6;padding:1px 4px;border-radius:3px;">message_id</code>. Polling ONLY accepts <code style="background:#f3f4f6;padding:1px 4px;border-radius:3px;">reply_to_message.message_id</code> matches. All questions end with "Swipe-reply."</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">🏭</div>
+    <h3 class="purple">Product Routing</h3>
+    <ul>
+      <li>Regulated (FSI, Telco, Govt, Media) → <strong>Device42 only</strong></li>
+      <li>Non-regulated → <strong>Full ITSM suite</strong></li>
+      <li>Template A: NO product names</li>
+      <li>Template B+: product names OK per routing</li>
+    </ul>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">✅</div>
+    <h3 class="green">Pre-Send Checklist</h3>
+    <p>Runs on EVERY draft before sending. Checks: formatting, ASEAN rules, WHY YOU/WHY NOW, Cialdini principle, CTA format (no time slots in Template A), product routing, filler language, and template-specific rules (G/H/F).</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">🔄</div>
+    <h3>Same-Day Resume</h3>
+    <p><code style="background:#f3f4f6;padding:1px 4px;border-radius:3px;">run-state-today.md</code> per task. On re-run: skip completed steps, use stored data (call days, approvals), never re-ask Keith, never re-send Telegram summaries. Steps 1–2 always re-run.</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">🎯</div>
+    <h3>Cycle Ownership</h3>
+    <p>Daily task owns <strong>Source = "Weekly"</strong> prospects only. On-demand task owns <strong>Source = "On-Demand"</strong> only. Never cross-touch. Filter by Source column first.</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-emoji">📊</div>
+    <h3>LEARNINGS.md</h3>
+    <p>Log outcomes in <strong>real-time</strong> at detection (not batched at end). Final sweep step fills gaps and updates PENDING outcomes. Volume gate: don't analyze patterns until 30+ outcomes per stage.</p>
+  </div>
+</div>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

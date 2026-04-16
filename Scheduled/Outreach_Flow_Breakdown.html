@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outreach Flow Breakdown</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+  .tab-bar { display: flex; gap: 2px; background: #1e293b; padding: 8px 20px 0; border-bottom: 1px solid #334155; }
+  .tab { padding: 10px 24px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 13px; font-weight: 600; color: #94a3b8; background: transparent; border: 1px solid transparent; border-bottom: none; transition: all 0.15s; }
+  .tab:hover { color: #cbd5e1; }
+  .tab.active { color: #f8fafc; background: #0f172a; border-color: #334155; }
+  .tab .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  .panel { display: none; padding: 24px; overflow-y: auto; height: calc(100vh - 50px); }
+  .panel.active { display: block; }
+
+  .title { font-size: 20px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; max-width: 1100px; margin-left: auto; margin-right: auto; }
+  .subtitle { font-size: 13px; color: #64748b; margin-bottom: 20px; max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+  .flow-container { max-width: 1100px; margin: 0 auto; position: relative; }
+
+  /* Step cards */
+  .step-row { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 4px; position: relative; }
+  .step-connector { position: absolute; left: 23px; top: 48px; bottom: -4px; width: 2px; background: #334155; }
+  .step-num { min-width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; position: relative; z-index: 1; }
+  .step-card { flex: 1; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px 18px; cursor: pointer; transition: all 0.15s; }
+  .step-card:hover { border-color: #475569; background: #1e293b; box-shadow: 0 0 16px rgba(99,102,241,0.12); }
+  .step-card.expanded { border-color: #6366f1; }
+  .step-card h3 { font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+  .step-card .when { font-size: 11px; color: #64748b; margin-bottom: 6px; }
+  .step-card .summary { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+  .step-card .detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155; font-size: 12px; color: #94a3b8; line-height: 1.7; }
+  .step-card.expanded .detail { display: block; }
+  .step-card .detail strong { color: #cbd5e1; }
+  .step-card .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+  .step-card .file-ref { display: inline-block; background: #0f172a; padding: 1px 6px; border-radius: 4px; font-size: 10px; color: #a5b4fc; font-family: monospace; }
+  .step-card .arrow-hint { float: right; color: #475569; font-size: 11px; }
+
+  /* Color scheme */
+  .bg-blue { background: #1e3a5f; color: #93c5fd; }
+  .bg-amber { background: #422006; color: #fcd34d; }
+  .bg-green { background: #14532d; color: #86efac; }
+  .bg-purple { background: #2e1065; color: #d8b4fe; }
+  .bg-cyan { background: #083344; color: #67e8f9; }
+  .bg-red { background: #7f1d1d; color: #fca5a5; }
+  .bg-slate { background: #334155; color: #94a3b8; }
+  .bg-pink { background: #831843; color: #f9a8d4; }
+
+  /* Branch indicator */
+  .branch-label { max-width: 1100px; margin: 8px auto 8px; padding: 6px 16px 6px 64px; font-size: 11px; font-weight: 600; border-radius: 6px; }
+  .branch-mon { background: #172554; color: #60a5fa; border: 1px solid #1e3a5f; }
+  .branch-tuefri { background: #1a2e05; color: #a3e635; border: 1px solid #365314; }
+  .branch-always { background: #1e1b4b; color: #a78bfa; border: 1px solid #312e81; }
+  .branch-follow { background: #083344; color: #67e8f9; border: 1px solid #155e75; }
+
+  /* Spacer */
+  .step-spacer { height: 8px; }
+
+  /* Legend */
+  .legend-bar { display: flex; flex-wrap: wrap; gap: 14px; max-width: 1100px; margin: 0 auto 20px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; }
+  .legend-sq { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* Telegram callout */
+  .telegram-callout { max-width: 1100px; margin: 0 auto 20px; padding: 12px 18px; border-radius: 10px; background: #172554; border: 1px solid #1e40af; display: flex; align-items: center; gap: 12px; }
+  .telegram-callout .icon { font-size: 22px; }
+  .telegram-callout .text { font-size: 12px; color: #93c5fd; line-height: 1.6; }
+  .telegram-callout .text strong { color: #bfdbfe; }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <div class="tab active" data-tab="daily"><span class="dot" style="background:#3b82f6;"></span>Daily Outreach</div>
+  <div class="tab" data-tab="ondemand"><span class="dot" style="background:#8b5cf6;"></span>On-Demand Outreach</div>
+</div>
+
+<!-- ======================== DAILY TASK ======================== -->
+<div class="panel active" id="panel-daily">
+  <div class="title">Daily LinkedIn Prospecting — Step-by-Step Flow</div>
+  <div class="subtitle">Scheduled: Mon 9am SGT (full cycle) · Tue–Fri 9am SGT (follow-ups only). Click any step to expand.</div>
+
+  <div class="telegram-callout">
+    <div class="icon">🔒</div>
+    <div class="text"><strong>Telegram Approval Gate active at every send step.</strong> Draft → Keith reviews → Approve / Edit / Skip. 60-min polling window. Short-polling only (timeout=0). Reply-to-message matching prevents cross-task collision.</div>
+  </div>
+
+  <div class="legend-bar">
+    <div class="legend-item"><div class="legend-sq" style="background:#60a5fa;"></div>Monday only</div>
+    <div class="legend-item"><div class="legend-sq" style="background:#a3e635;"></div>Tue–Fri only</div>
+    <div class="legend-item"><div class="legend-sq" style="background:#a78bfa;"></div>Every run</div>
+    <div class="legend-item"><div class="legend-sq" style="background:#67e8f9;"></div>Follow-up engine</div>
+  </div>
+
+  <div class="flow-container" id="daily-flow">
+
+    <!-- === ALWAYS BLOCK === -->
+    <div class="branch-label branch-always">EVERY RUN (Mon–Fri)</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-slate">0</div>
+      <div class="step-card" data-step="d0">
+        <h3>Load Knowledge &amp; Check Resume <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Read all shared config files. Check if a previous run was interrupted (run-state-today.md).</div>
+        <div class="detail">
+          <strong>Reads:</strong> <span class="file-ref">credentials.md</span> <span class="file-ref">seller-context.md</span> <span class="file-ref">product-rules.md</span> <span class="file-ref">telegram-rules.md</span> <span class="file-ref">learnings-ops.md</span> <span class="file-ref">LEARNINGS.md</span><br><br>
+          <strong>Resume logic:</strong> If run-state-today.md exists and has incomplete steps, skip completed ones and resume from the last checkpoint. Otherwise start fresh.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-slate">1</div>
+      <div class="step-card" data-step="d1">
+        <h3>Machine Guard <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Verify running on Keith's work laptop (read marker file).</div>
+        <div class="detail">
+          <strong>Check:</strong> <span class="file-ref">workstation.nosync/marker</span> must contain "freshworks-work-laptop".<br>
+          <strong>If fail:</strong> Abort entire run. Send Telegram alert "Wrong machine detected."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-slate">2</div>
+      <div class="step-card" data-step="d2">
+        <h3>Chrome Connection Check <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Ensure Chrome MCP tab group is active and LinkedIn is accessible.</div>
+        <div class="detail">
+          <strong>Call:</strong> <code>tabs_context_mcp(createIfEmpty: true)</code><br>
+          <strong>Verify:</strong> Chrome is open, LinkedIn session is valid (not logged out).<br>
+          <strong>If fail:</strong> Attempt to create tab group. If still fails → abort with Telegram alert.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-amber">3</div>
+      <div class="step-card" data-step="d3">
+        <h3>Determine Run Type <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">scheduling-rules.md</span></div>
+        <div class="summary">Monday → full cycle (Steps 4–9 + 8). Tue–Fri → follow-ups only (Step 8). Weekend → brief message, exit.</div>
+        <div class="detail">
+          <strong>Monday:</strong> Full new-prospect pipeline. Search, score, draft, approve, execute. Then follow-up check.<br>
+          <strong>Tue–Fri:</strong> Skip Steps 4–7 and 9. Jump straight to Step 8 (follow-up engine). Then tracker update.<br>
+          <strong>Weekend:</strong> Send Keith a brief "no activity today" Telegram message. Exit.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === MONDAY ONLY === -->
+    <div class="branch-label branch-mon">MONDAY ONLY — New Prospect Pipeline</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-blue">4</div>
+      <div class="step-card" data-step="d4">
+        <h3>Ask for Call Day Slots <span class="arrow-hint">▸</span></h3>
+        <div class="when">Monday only · <span class="file-ref">phase-0a-meeting-slots.md</span></div>
+        <div class="summary">Telegram Keith: "Which days are you free for prospect calls this week?" Capture via swipe-reply.</div>
+        <div class="detail">
+          <strong>Telegram interaction:</strong> Send message with weekday options → capture message_id → poll for reply (timeout=0, 60-sec sleep, 60-min max).<br>
+          <strong>Example reply:</strong> "Tue Wed Thu 2-4pm" → stored for CTA generation in Templates B/C/D.<br>
+          <strong>Reply matching:</strong> Only accept reply_to_message.message_id == expected. Ignore all others.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-blue">5</div>
+      <div class="step-card" data-step="d5">
+        <h3>Read Config (ICP &amp; Accounts) <span class="arrow-hint">▸</span></h3>
+        <div class="when">Monday only · <span class="file-ref">phase-0-read-config.md</span></div>
+        <div class="summary">Load ICP filters, Focused Account list, and current tracker state from Excel.</div>
+        <div class="detail">
+          <strong>Reads:</strong> <span class="file-ref">freshworks_prospecting_hub.xlsx</span> — both "ICP Filters" sheet (target titles, industries, countries) and "Prospect Tracker" sheet (existing prospects to avoid duplicates).<br>
+          <strong>Key check:</strong> Count active weekly prospects. If pipeline is full (≥20 active), skip new search → go to follow-ups.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-blue">6</div>
+      <div class="step-card" data-step="d6">
+        <h3>Search &amp; Score Prospects <span class="arrow-hint">▸</span></h3>
+        <div class="when">Monday only · <span class="file-ref">phase-1-search.md</span> + <span class="file-ref">scoring-rubric.md</span></div>
+        <div class="summary">Sales Navigator search → filter by ICP → score each prospect on 14-point rubric → shortlist top candidates.</div>
+        <div class="detail">
+          <strong>Search flow:</strong> Company filter → Geography (SG/ID) → Function (IT) → Seniority (Director+) → "Recently Changed Jobs" toggle if 2000+ results.<br>
+          <strong>Scoring:</strong> Title match (0–3), Seniority (0–2), Company fit (0–3), Warm signals (0–3), Tenure (0–1), Degree/Mutuals (0–2). Score ≥6 → shortlist.<br>
+          <strong>Shortlist:</strong> Send to Keith via Telegram with prospect cards (name, title, company, score, reason). Keith approves/removes.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-blue">7</div>
+      <div class="step-card" data-step="d7">
+        <h3>Draft &amp; Approve Messages <span class="arrow-hint">▸</span></h3>
+        <div class="when">Monday only · <span class="file-ref">messaging-framework.md</span></div>
+        <div class="summary">Draft Template A connection notes for approved prospects. Run pre-send checklist. Send digest to Keith via Telegram.</div>
+        <div class="detail">
+          <strong>Template A rules:</strong> ≤300 chars, social proof only, NO meeting CTA, NO product names, NO questions.<br>
+          <strong>Pre-send checklist (every draft):</strong> ASEAN cultural checks (Pak/Bu) · Formatting · WHY YOU/WHY NOW · Cialdini (1–2 max) · No banned phrases.<br>
+          <strong>Telegram digest:</strong> All drafts in one message. Keith replies: APPROVE ALL / EDIT [name]: [changes] / SKIP [name].<br>
+          <strong>Edit loop:</strong> If Keith edits → apply changes → re-send for approval → wait for "yes" again. Never auto-send.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === FOLLOW-UP ENGINE === -->
+    <div class="branch-label branch-follow">FOLLOW-UP ENGINE (Tue–Fri mandatory, Mon after Step 9)</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-cyan">8</div>
+      <div class="step-card" data-step="d8">
+        <h3>Follow-Up Sequence — 5-Stage Engine <span class="arrow-hint">▸</span></h3>
+        <div class="when">All weekdays · <span class="file-ref">follow-up-sequence.md</span></div>
+        <div class="summary">The core engine. Checks every active "Weekly" prospect and processes them through 5 stages.</div>
+        <div class="detail">
+          <strong>Sort first:</strong> All active prospects sorted by Last Touched (ascending). Oldest first.<br><br>
+          <strong>Stage 1 — Stale Prospect Alert:</strong> Scan for Next Action Date 2+ days overdue OR empty + 3+ days since Last Touched. Send Telegram alert listing them.<br><br>
+          <strong>Stage 2 — Acceptance Check:</strong> For "A - Connection Sent" prospects, visit each profile. Check 1st-degree badge. If accepted → queue Day 3 message (Template B). If 7+ days → mark No Response.<br><br>
+          <strong>Stage 3 — Reply Check:</strong> For Day 3/7/14/Objection prospects, check LinkedIn inbox. If replied → copy exact text → show Keith via Telegram → wait for instructions. Agent does NOT classify.<br><br>
+          <strong>Stage 4a — Due Follow-ups:</strong> For prospects with Next Action Date ≤ today:<br>
+          &nbsp;&nbsp;• Day 3 → draft Day 7 (Template C, fresh angle)<br>
+          &nbsp;&nbsp;• Day 7 → draft Day 14 (Template D, break-up text)<br>
+          &nbsp;&nbsp;• Day 14 + 7 days → mark Cycle Complete<br>
+          &nbsp;&nbsp;• Objection Reply + 3 days → draft break-up (Template E follow-up)<br>
+          &nbsp;&nbsp;• Objection Follow-up + 3 days → mark Cycle Complete<br><br>
+          <strong>Stage 4b — Telegram Approval:</strong> All drafted messages sent to Keith in one digest. Poll for approval. Execute approved ones on LinkedIn.<br><br>
+          <strong>Stage 4c — Re-engage Check:</strong> For "Cycle Complete" prospects who went silent after objection path + 7 days → send Telegram alert with Send/Close/Skip options. If Send → draft Template I.<br><br>
+          <strong>Stage 4d — Re-engage Follow-up:</strong> For "F - Re-engage Sent" prospects → check for reply. If 14 days + no reply → mark X - Closed.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === MONDAY EXECUTION === -->
+    <div class="branch-label branch-mon">MONDAY ONLY — Execute</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-blue">9</div>
+      <div class="step-card" data-step="d9">
+        <h3>Execute New Outreach on LinkedIn <span class="arrow-hint">▸</span></h3>
+        <div class="when">Monday only · <span class="file-ref">linkedin-execution.md</span></div>
+        <div class="summary">Send approved connection requests on LinkedIn Sales Navigator. One by one. Verify each send.</div>
+        <div class="detail">
+          <strong>7-step approval sequence (per prospect):</strong><br>
+          1. Draft message (already approved in Step 7)<br>
+          2. Run pre-send checklist one final time<br>
+          3. Navigate to prospect's Sales Nav profile<br>
+          4. Click Connect → "Add a note" → paste connection note<br>
+          5. Use JS setter for textarea (React DOM) + Cmd+V for multi-paragraph<br>
+          6. Click Send → verify connection request appears in sent list<br>
+          7. Update tracker: Stage → "A - Connection Sent", Last Touched → today, Next Action Date → today + 7 days<br><br>
+          <strong>Daily limits:</strong> Max 20 connections, 30 messages per day (from product-rules.md).
+        </div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === EVERY RUN CLOSE === -->
+    <div class="branch-label branch-always">EVERY RUN — Close Out</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-green">10</div>
+      <div class="step-card" data-step="d10">
+        <h3>Update Tracker &amp; EOD Summary <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">phase-7-tracker-update.md</span></div>
+        <div class="summary">Write all changes to Excel. Send Telegram end-of-day digest to Keith.</div>
+        <div class="detail">
+          <strong>Excel writes:</strong> New rows for new prospects, stage updates for existing, Last Touched + Next Action Date updates, Notes appended.<br>
+          <strong>Duplicate check:</strong> Re-read sheet after writing. Verify no Name+Company duplicates.<br>
+          <strong>Telegram digest format:</strong> Connections sent (count + names), Follow-ups sent (count + names), Replies received, Meetings booked, Prospects moved to Cycle Complete.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-green">11</div>
+      <div class="step-card" data-step="d11">
+        <h3>Log Effectiveness <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Append outcomes and patterns to LEARNINGS.md. Log navigation quirks to learnings-ops.md.</div>
+        <div class="detail">
+          <strong>What to log:</strong> Which templates got replies, which objection types appeared, which social proof angles worked, any LinkedIn UI changes or browser quirks.<br>
+          <strong>Format:</strong> [date] OUTCOME | Name | Company | Template used | Result
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num bg-blue">12</div>
+      <div class="step-card" data-step="d12">
+        <h3>Schedule EOD Acceptance Check <span class="arrow-hint">▸</span></h3>
+        <div class="when">Monday only · Inline</div>
+        <div class="summary">Create a 5pm SGT scheduled task to check for same-day connection acceptances.</div>
+        <div class="detail">
+          <strong>Purpose:</strong> Catch warm prospects who accept within hours. Send Day 3 message same-day for maximum relevance.<br>
+          <strong>Creates:</strong> One-shot scheduled task at 5pm SGT today. Checks all "A - Connection Sent" prospects from today's batch.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================== ON-DEMAND TASK ======================== -->
+<div class="panel" id="panel-ondemand">
+  <div class="title">On-Demand Outreach — Step-by-Step Flow</div>
+  <div class="subtitle">Manual trigger: Keith says "run outreach for [accounts]" in Cowork. Click any step to expand.</div>
+
+  <div class="telegram-callout">
+    <div class="icon">⚡</div>
+    <div class="text"><strong>Critical difference from Daily:</strong> Step 3 (follow-up check) runs FIRST — before asking for new accounts. Must complete all reply-handling before Step 4's Telegram interaction. No parallel Telegram. Sequential only.</div>
+  </div>
+
+  <div class="legend-bar">
+    <div class="legend-item"><div class="legend-sq" style="background:#a78bfa;"></div>Every run</div>
+    <div class="legend-item"><div class="legend-sq" style="background:#67e8f9;"></div>Follow-up (runs first)</div>
+    <div class="legend-item"><div class="legend-sq" style="background:#c084fc;"></div>New outreach pipeline</div>
+  </div>
+
+  <div class="flow-container" id="ondemand-flow">
+
+    <div class="branch-label branch-always">SETUP (Every Run)</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-slate">0</div>
+      <div class="step-card" data-step="o0">
+        <h3>Load Knowledge &amp; Check Resume <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Read all shared config files. Check for interrupted previous run.</div>
+        <div class="detail">
+          <strong>Same as Daily Step 0.</strong> Reads credentials, seller-context, product-rules, telegram-rules, learnings-ops, LEARNINGS.md.<br>
+          Resume from run-state-today.md if exists.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-slate">1</div>
+      <div class="step-card" data-step="o1">
+        <h3>Machine Guard <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Verify running on Keith's work laptop.</div>
+        <div class="detail">Same as Daily Step 1. Read <span class="file-ref">workstation.nosync/marker</span> → must be "freshworks-work-laptop".</div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-slate">2</div>
+      <div class="step-card" data-step="o2">
+        <h3>Chrome Connection Check <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Ensure Chrome MCP tab group is active and LinkedIn is accessible.</div>
+        <div class="detail">Same as Daily Step 2. <code>tabs_context_mcp(createIfEmpty: true)</code></div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === FOLLOW-UP FIRST === -->
+    <div class="branch-label branch-follow">⚡ FOLLOW-UP CHECK FIRST (Must complete before Step 4)</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-cyan">3</div>
+      <div class="step-card" data-step="o3">
+        <h3>Check Existing On-Demand Prospects <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · RUNS FIRST · <span class="file-ref">phase-0a-follow-up-check.md</span></div>
+        <div class="summary">The most critical step. Process all existing on-demand prospects before asking for new accounts. 6 sub-steps.</div>
+        <div class="detail">
+          <strong>Step 1 — Collect active prospects:</strong> Read tracker. Filter Source = "On-Demand", exclude X - Closed. Group by stage.<br><br>
+          <strong>Step 2 — Acceptance check:</strong> For "A - Connection Sent" prospects → visit each profile → check 1st-degree badge. If accepted → queue Day 3.<br><br>
+          <strong>Step 3 — Reply check:</strong> For Day 3/7/14/Objection prospects → check LinkedIn inbox. If replied → copy text → show Keith via Telegram → wait for instructions.<br><br>
+          <strong>Step 4 — Due follow-ups:</strong> Same stage progression as Daily (Day 3 → Day 7 → Day 14 → Cycle Complete). Draft messages for due prospects.<br><br>
+          <strong>Step 5a — Telegram approval:</strong> Send all drafted follow-up messages to Keith. Poll for approval. Execute approved ones.<br><br>
+          <strong>Step 5b — Re-engage check:</strong> For "Cycle Complete" prospects (objection path, 7+ days) → Telegram alert with Send/Close/Skip.<br><br>
+          <strong>Step 5c — Re-engage follow-up:</strong> For "F - Re-engage Sent" → reply check + 14-day expiry → X - Closed.<br><br>
+          <strong>Step 6 — Verification checklist:</strong> Confirm all sub-steps complete before proceeding to Step 4.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === NEW OUTREACH PIPELINE === -->
+    <div class="branch-label" style="background:#2e1065;color:#c084fc;border:1px solid #581c87;">NEW OUTREACH PIPELINE (after follow-up check is complete)</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-purple">4</div>
+      <div class="step-card" data-step="o4">
+        <h3>Collect Target Accounts (Telegram) <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">phase-0-collect-accounts.md</span></div>
+        <div class="summary">Telegram Keith: "Which accounts should I target?" or use accounts from Cowork trigger message.</div>
+        <div class="detail">
+          <strong>Two paths:</strong><br>
+          1. Keith already specified accounts in Cowork trigger ("run outreach for Mandiri, Pertamina") → use those directly.<br>
+          2. No accounts specified → Telegram message asking "Which accounts?" → capture message_id → poll for swipe-reply (60-min max).<br><br>
+          <strong>Account processing:</strong> For each account name, resolve to LinkedIn Company ID (via Sales Nav search or company page network requests). Cross-check against existing tracker to avoid duplicates.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-purple">5</div>
+      <div class="step-card" data-step="o5">
+        <h3>Search &amp; Score Prospects <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">phase-1-search.md</span> + <span class="file-ref">scoring-rubric.md</span></div>
+        <div class="summary">For each account: Sales Nav search → ICP filter → 14-point scoring → shortlist top candidates.</div>
+        <div class="detail">
+          Same search and scoring logic as Daily Step 6.<br><br>
+          <strong>Key difference:</strong> Searches are per-account (Company filter set to specific company). May have very few results for small companies.<br>
+          <strong>Routing:</strong> FSI companies → Device42 angle only. Non-FSI → full ITSM angle. From product-rules.md.<br>
+          <strong>Skip logic:</strong> Client-facing roles at IT services firms (NCS, Accenture, etc.) are NOT IT buyers — skip them.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-purple">6</div>
+      <div class="step-card" data-step="o6">
+        <h3>Telegram Shortlist Approval <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Send prospect cards to Keith via Telegram. Keith approves, removes, or adds context.</div>
+        <div class="detail">
+          <strong>Prospect card format:</strong> Name · Title · Company · Score · Key signal · Recommended angle.<br>
+          <strong>Keith can:</strong> APPROVE ALL, remove specific names, add context ("heard they're doing X"), add re-approach instructions for existing contacts.<br>
+          <strong>Re-approach complexity:</strong> Existing No Response contacts need explicit Keith direction. "Try [company]" is ambiguous — always ask separately from new-contact shortlists.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-purple">7</div>
+      <div class="step-card" data-step="o7">
+        <h3>Get Call Day Slots <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Ask Keith for available days/times, or read from Excel if already provided this week.</div>
+        <div class="detail">
+          If daily task already collected call slots today → reuse those.<br>
+          Otherwise → Telegram Keith for available slots.<br>
+          Indonesian prospects: convert SGT to JKT (−1 hour).
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-purple">8</div>
+      <div class="step-card" data-step="o8">
+        <h3>Draft &amp; Approve Messages <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">messaging-framework.md</span></div>
+        <div class="summary">Draft Template A connection notes. Pre-send checklist. Telegram digest. Keith approves.</div>
+        <div class="detail">
+          <strong>On-demand template variant:</strong> If Keith provided account-specific context ("heard they're doing X"), use the "With Keith's context" version of Template A:<br>
+          <em>"Hi [Name], heard [Company] has been [Keith's context] — keen to connect. Keith, Freshworks."</em><br><br>
+          <strong>Same approval flow as Daily Step 7:</strong> Pre-send checklist → Telegram digest → Keith approves/edits/skips → edit loop if needed.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-purple">9</div>
+      <div class="step-card" data-step="o9">
+        <h3>Execute on LinkedIn <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">linkedin-execution.md</span></div>
+        <div class="summary">Send approved connection requests on Sales Navigator. One by one. Verify each send.</div>
+        <div class="detail">
+          Same 7-step execution sequence as Daily Step 9.<br>
+          Navigate to profile → Connect → Add note → paste → Send → verify → update tracker.<br><br>
+          <strong>Source column:</strong> All new prospects get Source = "On-Demand". Critical for task ownership.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-spacer"></div>
+
+    <!-- === CLOSE OUT === -->
+    <div class="branch-label branch-always">CLOSE OUT</div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-green">10</div>
+      <div class="step-card" data-step="o10">
+        <h3>Update Tracker &amp; EOD Summary <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">phase-7-tracker-update.md</span></div>
+        <div class="summary">Write all changes to Excel. Send Telegram summary.</div>
+        <div class="detail">Same as Daily Step 10. Excel writes + Telegram digest. Includes both follow-up outcomes (from Step 3) and new outreach (from Step 9).</div>
+      </div>
+    </div>
+
+    <div class="step-row"><div class="step-connector"></div>
+      <div class="step-num bg-green">11</div>
+      <div class="step-card" data-step="o11">
+        <h3>Schedule EOD Acceptance Check <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · <span class="file-ref">phase-8-eod-check.md</span></div>
+        <div class="summary">Attempt to schedule 5pm check. Known constraint: can't create tasks from within a scheduled task.</div>
+        <div class="detail">
+          <strong>Constraint:</strong> <code>create_scheduled_task</code> cannot be called from within a running scheduled task. On-demand task IS a scheduled task.<br>
+          <strong>Workaround:</strong> Daily task's 9am run picks up on-demand acceptances. Filter Source = "On-Demand", Stage = "A - Connection Sent" during its Step 8 follow-up engine.<br>
+          <strong>If triggered from Cowork (not scheduled):</strong> Can create the EOD check normally.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num bg-green">12</div>
+      <div class="step-card" data-step="o12">
+        <h3>Log Effectiveness <span class="arrow-hint">▸</span></h3>
+        <div class="when">Every run · Inline</div>
+        <div class="summary">Append outcomes to LEARNINGS.md. Log operational learnings to learnings-ops.md.</div>
+        <div class="detail">Same as Daily Step 11. Log templates used, outcomes, navigation quirks, new patterns discovered.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      const panel = document.getElementById('panel-' + tab.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // Card expand/collapse
+  document.querySelectorAll('.step-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const wasExpanded = card.classList.contains('expanded');
+      // Collapse all in same panel
+      card.closest('.flow-container').querySelectorAll('.step-card').forEach(c => c.classList.remove('expanded'));
+      if (!wasExpanded) {
+        card.classList.add('expanded');
+        // Update arrow hint
+      }
+      // Update all arrow hints
+      card.closest('.flow-container').querySelectorAll('.step-card').forEach(c => {
+        const hint = c.querySelector('.arrow-hint');
+        if (hint) hint.textContent = c.classList.contains('expanded') ? '▾' : '▸';
+      });
+    });
+  });
+</script>
+</body>
+</html>

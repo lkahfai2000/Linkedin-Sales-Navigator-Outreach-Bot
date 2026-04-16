@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freshworks Outreach — Skill & Learning Architecture</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f9fa; color: #12344D; padding: 24px; }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: #12344D; }
+  .subtitle { text-align: center; font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .tab { padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; border: 2px solid #e5e7eb; background: white; transition: all 0.2s; }
+  .tab.active { background: #12AF6A; color: white; border-color: #12AF6A; }
+  .tab:hover:not(.active) { border-color: #12AF6A; color: #12AF6A; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Architecture View ── */
+  .arch-container { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
+
+  .column { flex: 1; min-width: 320px; max-width: 380px; }
+  .column-header { font-size: 14px; font-weight: 700; text-align: center; padding: 10px; border-radius: 10px 10px 0 0; color: white; }
+  .col-shared .column-header { background: #2C5CC5; }
+  .col-daily .column-header { background: #12AF6A; }
+  .col-ondemand .column-header { background: #E8710A; }
+
+  .column-body { background: white; border-radius: 0 0 10px 10px; padding: 12px; border: 1px solid #e5e7eb; border-top: none; }
+
+  .file-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; position: relative; cursor: default; transition: all 0.2s; }
+  .file-card:hover { border-color: #12AF6A; box-shadow: 0 2px 8px rgba(18,175,106,0.15); }
+  .file-card.highlight { border-color: #E8710A; box-shadow: 0 0 0 2px rgba(232,113,10,0.2); }
+
+  .file-name { font-size: 12px; font-weight: 700; font-family: 'SF Mono', 'Fira Code', monospace; color: #12344D; }
+  .file-desc { font-size: 11px; color: #6b7280; margin-top: 3px; line-height: 1.4; }
+  .file-badge { display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+  .badge-read { background: #dbeafe; color: #2C5CC5; }
+  .badge-write { background: #fde68a; color: #92400e; }
+  .badge-rw { background: #d1fae5; color: #065f46; }
+  .badge-freq { background: #f3e8ff; color: #7c3aed; margin-left: 4px; }
+
+  .section-label { font-size: 11px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 6px 0; }
+  .section-label:first-child { margin-top: 0; }
+
+  /* ── Flow View ── */
+  .flow-container { max-width: 900px; margin: 0 auto; }
+
+  .flow-section { margin-bottom: 28px; }
+  .flow-title { font-size: 15px; font-weight: 700; color: #12344D; margin-bottom: 12px; padding-left: 12px; border-left: 3px solid #12AF6A; }
+
+  .flow-row { display: flex; align-items: center; gap: 0; margin-bottom: 6px; flex-wrap: wrap; }
+  .flow-node { padding: 7px 14px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .flow-arrow { color: #9ca3af; font-size: 16px; margin: 0 4px; }
+  .flow-arrow-down { text-align: center; color: #9ca3af; font-size: 16px; margin: 2px 0; padding-left: 40px; }
+
+  .node-action { background: #dbeafe; color: #1e40af; }
+  .node-file { background: #d1fae5; color: #065f46; }
+  .node-decision { background: #fae8ff; color: #86198f; }
+  .node-output { background: #fef3c7; color: #92400e; }
+  .node-learn { background: #fee2e2; color: #991b1b; }
+
+  .flow-note { font-size: 10px; color: #9ca3af; margin-left: 40px; margin-top: -2px; margin-bottom: 6px; font-style: italic; }
+
+  /* ── Frequency View ── */
+  .freq-container { max-width: 800px; margin: 0 auto; }
+  .freq-table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .freq-table th { background: #12344D; color: white; padding: 10px 14px; font-size: 12px; text-align: left; }
+  .freq-table td { padding: 9px 14px; font-size: 12px; border-bottom: 1px solid #f3f4f6; }
+  .freq-table tr:last-child td { border-bottom: none; }
+  .freq-table tr:hover { background: #f0fdf4; }
+  .freq-bar { height: 6px; border-radius: 3px; background: #12AF6A; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .freq-bar.slow { background: #fbbf24; }
+  .freq-bar.rare { background: #e5e7eb; }
+
+  /* ── Legend ── */
+  .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 20px; padding: 12px; background: white; border-radius: 8px; border: 1px solid #e5e7eb; max-width: 700px; margin-left: auto; margin-right: auto; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #6b7280; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Freshworks Outreach — Skill & Learning Architecture</h1>
+<p class="subtitle">Modular structure showing how files connect, where learning is stored, and update frequency</p>
+
+<div class="tabs">
+  <div class="tab active" onclick="showView('arch')">File Structure</div>
+  <div class="tab" onclick="showView('flow')">Learning Flow</div>
+  <div class="tab" onclick="showView('freq')">Update Frequency</div>
+</div>
+
+<!-- ════════════════ ARCHITECTURE VIEW ════════════════ -->
+<div class="view active" id="view-arch">
+<div class="arch-container">
+
+  <!-- SHARED COLUMN -->
+  <div class="column col-shared">
+    <div class="column-header">_shared/ — Used by both tasks</div>
+    <div class="column-body">
+      <div class="section-label">Config (read-only)</div>
+      <div class="file-card" data-group="config">
+        <div class="file-name">credentials.md</div>
+        <div class="file-desc">Telegram bot, Calendar ID, Zoom, tracker path</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="config">
+        <div class="file-name">seller-context.md</div>
+        <div class="file-desc">Keith's role, Freshworks, SG/ID markets</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="config">
+        <div class="file-name">product-rules.md</div>
+        <div class="file-desc">Regulated → Device42 only. Non-regulated → full ITSM. Exclusion list. Daily limits.</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+
+      <div class="section-label">Core Skills (read-only)</div>
+      <div class="file-card" data-group="messaging">
+        <div class="file-name">messaging-framework.md</div>
+        <div class="file-desc">WHY YOU/WHY NOW, Cialdini, ASEAN rules, templates A–E, tone rules, pre-send checklist. <strong>Reads patterns from LEARNINGS.md before drafting.</strong></div>
+        <span class="file-badge badge-read">READ</span>
+        <span class="file-badge badge-freq">~200 lines</span>
+      </div>
+      <div class="file-card" data-group="scoring">
+        <div class="file-name">scoring-rubric.md</div>
+        <div class="file-desc">ICP scoring (+3/+2/+1), tenure detection, exclusion criteria</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="exec">
+        <div class="file-name">linkedin-execution.md</div>
+        <div class="file-desc">Connection request flow, message send, security check, bot detection</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="telegram">
+        <div class="file-name">telegram-rules.md</div>
+        <div class="file-desc">Reply-to matching, polling, approval format, baseline_update_id</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="meeting">
+        <div class="file-name">meeting-booking.md</div>
+        <div class="file-desc">Calendar creation, email handling (never scrape), Zoom link, confirmation flow</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+
+      <div class="section-label">Shared Learning (read + write)</div>
+      <div class="file-card" data-group="learn-ops" style="border-left: 3px solid #ef4444;">
+        <div class="file-name">learnings-ops.md</div>
+        <div class="file-desc">Navigation tricks, Chrome tools, LinkedIn UI patterns, Sales Nav quirks, tab management. <strong>Both tasks read and write.</strong></div>
+        <span class="file-badge badge-rw">READ + WRITE</span>
+        <span class="file-badge badge-freq">5–8x/week</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY COLUMN -->
+  <div class="column col-daily">
+    <div class="column-header">daily-linkedin-prospecting/</div>
+    <div class="column-body">
+      <div class="section-label">Orchestrator</div>
+      <div class="file-card" data-group="orch">
+        <div class="file-name">SKILL.md</div>
+        <div class="file-desc">~150 lines. Guards (machine, Chrome, weekday). Run order. Tells agent which _shared/ and phases/ files to read per step.</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+
+      <div class="section-label">Phases (read-only)</div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/scheduling-rules.md</div>
+        <div class="file-desc">Weekday gate, Mon=new cycle, Tue-Fri=follow-up, cycle ownership (Weekly only)</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-0a-meeting-slots.md</div>
+        <div class="file-desc">Monday-only: ask Keith for call days via Telegram</div>
+        <span class="file-badge badge-read">READ</span>
+        <span class="file-badge badge-freq">Mon only</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-0-read-config.md</div>
+        <div class="file-desc">Read ICP Filters + Focused Accounts from Excel</div>
+        <span class="file-badge badge-read">READ</span>
+        <span class="file-badge badge-freq">Mon only</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-1-search.md</div>
+        <div class="file-desc">Sales Nav search, Focused Account gate, result extraction</div>
+        <span class="file-badge badge-read">READ</span>
+        <span class="file-badge badge-freq">Mon only</span>
+      </div>
+      <div class="file-card" data-group="phase-fu">
+        <div class="file-name">phases/follow-up-sequence.md</div>
+        <div class="file-desc">5-stage follow-up: Connection Sent → Day 3 → Day 7 → Day 14 → Completed. Fast acceptance check. Nudge template.</div>
+        <span class="file-badge badge-read">READ</span>
+        <span class="file-badge badge-freq">Mon–Fri</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-7-tracker-update.md</div>
+        <div class="file-desc">Excel write, Next Action Date logic, Telegram confirmation</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+
+      <div class="section-label">Effectiveness Learning (read + write)</div>
+      <div class="file-card" data-group="learn-eff" style="border-left: 3px solid #ef4444;">
+        <div class="file-name">LEARNINGS.md</div>
+        <div class="file-desc">Outcome Log (raw data per prospect). Patterns Detected (after 30+ per stage). <strong>Feeds back into messaging-framework.md reads.</strong></div>
+        <span class="file-badge badge-rw">READ + WRITE</span>
+        <span class="file-badge badge-freq">3–4x/week</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ON-DEMAND COLUMN -->
+  <div class="column col-ondemand">
+    <div class="column-header">on-demand-outreach/</div>
+    <div class="column-body">
+      <div class="section-label">Orchestrator</div>
+      <div class="file-card" data-group="orch">
+        <div class="file-name">SKILL.md</div>
+        <div class="file-desc">~120 lines. Guards (machine, Chrome). Cycle ownership (On-Demand only). Run order with Telegram input collection.</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+
+      <div class="section-label">Phases (read-only)</div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-0a-follow-up-check.md</div>
+        <div class="file-desc">Check existing On-Demand prospects before new outreach</div>
+        <span class="file-badge badge-read">READ</span>
+        <span class="file-badge badge-freq">Every run</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-0-collect-accounts.md</div>
+        <div class="file-desc">Telegram Q&A: which accounts, how many contacts, any context</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-1-search.md</div>
+        <div class="file-desc">Sales Nav search per account, pre-check tracker, re-approach flow</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-7-tracker-update.md</div>
+        <div class="file-desc">Excel write, re-approach row update, Telegram confirmation</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+      <div class="file-card" data-group="phase">
+        <div class="file-name">phases/phase-8-eod-check.md</div>
+        <div class="file-desc">Schedule 5pm SGT same-day acceptance check</div>
+        <span class="file-badge badge-read">READ</span>
+      </div>
+
+      <div class="section-label">Effectiveness Learning (read + write)</div>
+      <div class="file-card" data-group="learn-eff" style="border-left: 3px solid #ef4444;">
+        <div class="file-name">LEARNINGS.md</div>
+        <div class="file-desc">Outcome Log (raw data per prospect). Patterns Detected (after 30+ per stage). <strong>Feeds back into messaging-framework.md reads.</strong></div>
+        <span class="file-badge badge-rw">READ + WRITE</span>
+        <span class="file-badge badge-freq">2–3x/week</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#2C5CC5"></div> Shared modules</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#12AF6A"></div> Daily task</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#E8710A"></div> On-demand task</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div> Learning files (agent writes)</div>
+  <div class="legend-item"><span class="file-badge badge-read" style="font-size:9px">READ</span> Agent reads only</div>
+  <div class="legend-item"><span class="file-badge badge-rw" style="font-size:9px">READ + WRITE</span> Agent reads & updates</div>
+</div>
+</div>
+
+<!-- ════════════════ LEARNING FLOW VIEW ════════════════ -->
+<div class="view" id="view-flow">
+<div class="flow-container">
+
+  <div class="flow-section">
+    <div class="flow-title">1. Start of Every Run — Load Knowledge</div>
+    <div class="flow-row">
+      <span class="flow-node node-action">Agent starts</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-file">Read SKILL.md</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-file">Read learnings-ops.md</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-file">Read LEARNINGS.md</span>
+    </div>
+    <div class="flow-note">Agent now knows: fastest navigation methods + what messaging worked before</div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-title">2. Navigation Learning Loop (every run)</div>
+    <div class="flow-row">
+      <span class="flow-node node-action">Navigate LinkedIn</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-decision">Hit a problem?</span>
+    </div>
+    <div class="flow-arrow-down">↓ yes</div>
+    <div class="flow-row">
+      <span class="flow-node node-action">Figure out workaround</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-action">Complete the task</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-learn">Append to learnings-ops.md</span>
+    </div>
+    <div class="flow-note">Next run reads this and skips straight to the faster method</div>
+    <div style="margin-top:8px"></div>
+    <div class="flow-row">
+      <span class="flow-node node-decision">No problem?</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-action">Used known method from learnings-ops.md</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-output">Faster execution</span>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-title">3. Message Drafting — Read Past Effectiveness</div>
+    <div class="flow-row">
+      <span class="flow-node node-action">Phase 4: Draft messages</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-file">Read messaging-framework.md</span>
+    </div>
+    <div class="flow-arrow-down">↓</div>
+    <div class="flow-row">
+      <span class="flow-node node-file">Check LEARNINGS.md patterns</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-decision">Patterns exist for this industry/title?</span>
+    </div>
+    <div class="flow-arrow-down">↓ yes</div>
+    <div class="flow-row">
+      <span class="flow-node node-output">Use best-performing hook + principle</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-action">Draft with data-backed approach</span>
+    </div>
+    <div class="flow-note">No patterns yet? Use default framework from messaging-framework.md</div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-title">4. Effectiveness Tracking — Log Every Outcome</div>
+    <div class="flow-row">
+      <span class="flow-node node-action">Follow-up check</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-decision">Outcome detected?</span>
+    </div>
+    <div class="flow-arrow-down">↓ accepted / replied / no-response / meeting</div>
+    <div class="flow-row">
+      <span class="flow-node node-learn">Log to LEARNINGS.md → Outcome Log</span>
+    </div>
+    <div class="flow-note">Format: date | name | company | title | industry | score | days | hook | cialdini | CTA | result</div>
+    <div style="margin-top:8px"></div>
+    <div class="flow-row">
+      <span class="flow-node node-decision">Stage has 30+ outcomes?</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-learn">Write pattern to LEARNINGS.md → Patterns Detected</span>
+    </div>
+    <div class="flow-note">e.g. "FSI + social proof opening → 70% acceptance within 48h"</div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-title">5. Feedback Loop Closes</div>
+    <div class="flow-row">
+      <span class="flow-node node-learn">Patterns in LEARNINGS.md</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-file">Read at start of next run</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-action">Informs Phase 4 drafting</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-output">Better messages</span>
+    </div>
+    <div class="flow-arrow-down">↓</div>
+    <div class="flow-row">
+      <span class="flow-node node-output">Better outcomes</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-learn">More data logged</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-decision">Sharper patterns</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node node-output">Compounds over time</span>
+    </div>
+    <div class="flow-note">The system gets smarter the more it runs — navigation gets faster, messages get more effective</div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#dbeafe"></div> Action</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#d1fae5"></div> File read</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fae8ff"></div> Decision</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fef3c7"></div> Output</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fee2e2"></div> Learning written</div>
+</div>
+</div>
+
+<!-- ════════════════ FREQUENCY VIEW ════════════════ -->
+<div class="view" id="view-freq">
+<div class="freq-container">
+
+<table class="freq-table">
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>What Gets Learned</th>
+      <th>Update Frequency</th>
+      <th>Time to First Pattern</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>learnings-ops.md</strong><br><span style="color:#2C5CC5;font-size:10px">_shared/</span></td>
+      <td>LinkedIn navigation, Chrome tools, page load patterns, UI changes, tab management</td>
+      <td><span class="freq-bar" style="width:80px"></span> 5–8x/week</td>
+      <td>Immediate — from run 1</td>
+    </tr>
+    <tr>
+      <td><strong>LEARNINGS.md</strong><br><span style="color:#12AF6A;font-size:10px">daily/ → Outcome Log</span></td>
+      <td>Acceptance speed, reply sentiment, message effectiveness for Weekly prospects</td>
+      <td><span class="freq-bar" style="width:55px"></span> 3–4x/week</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><strong>LEARNINGS.md</strong><br><span style="color:#E8710A;font-size:10px">on-demand/ → Outcome Log</span></td>
+      <td>Acceptance speed, reply sentiment, message effectiveness for On-Demand prospects</td>
+      <td><span class="freq-bar" style="width:40px"></span> 2–3x/week</td>
+      <td>—</td>
+    </tr>
+    <tr style="background:#fff7ed">
+      <td><strong>LEARNINGS.md</strong><br><span style="color:#12AF6A;font-size:10px">daily/ → Connection Patterns</span></td>
+      <td>Which hooks + principles get faster accepts by industry/title</td>
+      <td><span class="freq-bar slow" style="width:25px"></span> After 30 resolved</td>
+      <td>~4–6 weeks</td>
+    </tr>
+    <tr style="background:#fff7ed">
+      <td><strong>LEARNINGS.md</strong><br><span style="color:#12AF6A;font-size:10px">daily/ → Day 3 Reply Patterns</span></td>
+      <td>Which follow-up angles get positive replies vs silence</td>
+      <td><span class="freq-bar slow" style="width:20px"></span> After 30 Day 3 msgs</td>
+      <td>~6–8 weeks</td>
+    </tr>
+    <tr style="background:#fff7ed">
+      <td><strong>LEARNINGS.md</strong><br><span style="color:#12AF6A;font-size:10px">daily/ → Meeting Patterns</span></td>
+      <td>Which CTA styles + profiles convert to actual meetings</td>
+      <td><span class="freq-bar rare" style="width:12px"></span> After 30 positive replies</td>
+      <td>~3–4 months</td>
+    </tr>
+    <tr style="background:#fff7ed">
+      <td><strong>LEARNINGS.md</strong><br><span style="color:#E8710A;font-size:10px">on-demand/ → All Patterns</span></td>
+      <td>Same stages as daily, but for On-Demand prospects (higher intent accounts)</td>
+      <td><span class="freq-bar slow" style="width:20px"></span> After 30 per stage</td>
+      <td>Depends on run volume</td>
+    </tr>
+    <tr>
+      <td><strong>telegram-rules.md</strong><br><span style="color:#2C5CC5;font-size:10px">_shared/</span></td>
+      <td>Reply matching edge cases, polling quirks</td>
+      <td><span class="freq-bar rare" style="width:8px"></span> ~1x/month</td>
+      <td>Event-driven only</td>
+    </tr>
+    <tr>
+      <td><strong>linkedin-execution.md</strong><br><span style="color:#2C5CC5;font-size:10px">_shared/</span></td>
+      <td>Connection dialog changes, InMail flow, security triggers</td>
+      <td><span class="freq-bar rare" style="width:10px"></span> 1–2x/month</td>
+      <td>Event-driven only</td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="margin-top:16px; padding:14px; background:white; border-radius:8px; border:1px solid #e5e7eb;">
+  <div style="font-size:13px; font-weight:700; color:#12344D; margin-bottom:6px;">Volume projection at current pace (~5–8 new prospects/week)</div>
+  <div style="font-size:12px; color:#6b7280; line-height:1.6;">
+    <strong>Week 1–4:</strong> Navigation learning compounds fast. Messaging data collecting silently.<br>
+    <strong>Week 4–6:</strong> Connection acceptance patterns emerge (30+ resolved). Agent starts preferring proven hooks.<br>
+    <strong>Week 6–10:</strong> Day 3 reply patterns emerge. Agent learns which follow-up angles convert by industry.<br>
+    <strong>Month 3–4:</strong> Meeting booking patterns emerge. Full funnel optimisation active.<br>
+    <strong>Month 6+:</strong> Country-level patterns (SG vs ID), title-level patterns (CIO vs IT Ops Manager), seasonal effects.
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

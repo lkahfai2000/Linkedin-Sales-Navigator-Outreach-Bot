@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freshworks Outreach — Learning & Skills Flowchart</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f9fa;overflow-x:hidden}
+
+.top-bar{background:#12344D;color:white;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.top-bar h1{font-size:16px;font-weight:700}
+.view-tabs{display:flex;gap:6px}
+.view-tab{padding:6px 16px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.7);transition:all .2s}
+.view-tab.active{background:#12AF6A;border-color:#12AF6A;color:white}
+.view-tab:hover:not(.active){border-color:white;color:white}
+
+.canvas{padding:24px;min-height:calc(100vh - 52px)}
+.view{display:none}.view.active{display:block}
+
+/* ── FLOWCHART ── */
+svg{width:100%;overflow:visible}
+.node rect,.node foreignObject{cursor:pointer;transition:all .2s}
+.node:hover rect{filter:drop-shadow(0 4px 12px rgba(0,0,0,0.15))}
+.node.dimmed rect{opacity:.25}.node.dimmed text,.node.dimmed foreignObject{opacity:.25}
+.edge{transition:opacity .3s}.edge.dimmed{opacity:.1}
+.edge path{fill:none;stroke-width:2}
+.edge polygon{stroke:none}
+marker path{fill:#9ca3af}
+
+.legend-bar{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;background:white;border-radius:8px;margin-bottom:20px;border:1px solid #e5e7eb;align-items:center}
+.legend-bar .leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b7280}
+.legend-bar .dot{width:12px;height:12px;border-radius:3px}
+
+.info-panel{position:fixed;right:0;top:52px;width:320px;height:calc(100vh - 52px);background:white;border-left:1px solid #e5e7eb;padding:20px;overflow-y:auto;transform:translateX(100%);transition:transform .3s;z-index:50;box-shadow:-4px 0 16px rgba(0,0,0,0.08)}
+.info-panel.open{transform:translateX(0)}
+.info-panel h3{font-size:15px;color:#12344D;margin-bottom:4px}
+.info-panel .ip-type{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.info-panel p{font-size:12px;color:#4b5563;line-height:1.6;margin-bottom:10px}
+.info-panel .ip-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;margin-right:4px;margin-bottom:4px}
+.ip-close{position:absolute;top:12px;right:12px;cursor:pointer;font-size:18px;color:#9ca3af;border:none;background:none}
+.ip-close:hover{color:#12344D}
+
+/* ── TIMELINE ── */
+.timeline{max-width:800px;margin:0 auto}
+.tl-phase{margin-bottom:32px}
+.tl-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.tl-week{font-size:11px;font-weight:700;color:white;background:#12AF6A;padding:4px 10px;border-radius:4px;min-width:70px;text-align:center}
+.tl-week.slow{background:#f59e0b}
+.tl-week.late{background:#ef4444}
+.tl-title{font-size:14px;font-weight:700;color:#12344D}
+.tl-items{margin-left:40px;border-left:2px solid #e5e7eb;padding-left:16px}
+.tl-item{padding:8px 12px;background:white;border-radius:6px;border:1px solid #e5e7eb;margin-bottom:6px;font-size:12px;color:#4b5563;line-height:1.5}
+.tl-item strong{color:#12344D}
+.tl-bar{height:4px;border-radius:2px;margin-top:6px}
+
+/* ── SANKEY-STYLE ── */
+.sankey-container{max-width:900px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>Freshworks Outreach — Learning & Skills Architecture</h1>
+  <div class="view-tabs">
+    <div class="view-tab active" onclick="switchView('flowchart')">System Flowchart</div>
+    <div class="view-tab" onclick="switchView('learning')">Learning Loops</div>
+    <div class="view-tab" onclick="switchView('timeline')">Growth Timeline</div>
+  </div>
+</div>
+
+<div class="info-panel" id="infoPanel">
+  <button class="ip-close" onclick="closePanel()">×</button>
+  <div id="infoPanelContent"></div>
+</div>
+
+<div class="canvas">
+
+<!-- ════════ VIEW 1: SYSTEM FLOWCHART ════════ -->
+<div class="view active" id="view-flowchart">
+  <div class="legend-bar">
+    <span style="font-size:11px;font-weight:700;color:#12344D">Click any node for details</span>
+    <div class="leg"><div class="dot" style="background:#2C5CC5"></div>Shared module</div>
+    <div class="leg"><div class="dot" style="background:#12AF6A"></div>Daily task</div>
+    <div class="leg"><div class="dot" style="background:#E8710A"></div>On-demand task</div>
+    <div class="leg"><div class="dot" style="background:#ef4444"></div>Learning (agent writes)</div>
+    <div class="leg"><div class="dot" style="background:#8b5cf6"></div>Decision / gate</div>
+    <div class="leg"><div class="dot" style="background:#6b7280"></div>External system</div>
+  </div>
+  <svg id="flowSvg" viewBox="0 0 1100 1050"></svg>
+</div>
+
+<!-- ════════ VIEW 2: LEARNING LOOPS ════════ -->
+<div class="view" id="view-learning">
+  <div class="legend-bar">
+    <span style="font-size:11px;font-weight:700;color:#12344D">Two learning loops running in parallel</span>
+    <div class="leg"><div class="dot" style="background:#ef4444"></div>Fast loop (every run)</div>
+    <div class="leg"><div class="dot" style="background:#8b5cf6"></div>Slow loop (needs volume)</div>
+  </div>
+  <svg id="learnSvg" viewBox="0 0 1000 720"></svg>
+</div>
+
+<!-- ════════ VIEW 3: GROWTH TIMELINE ════════ -->
+<div class="view" id="view-timeline">
+  <div class="legend-bar">
+    <span style="font-size:11px;font-weight:700;color:#12344D">How the system gets smarter over time (~5–8 new prospects/week)</span>
+  </div>
+  <div class="timeline" id="timelineContent"></div>
+</div>
+
+</div>
+
+<script>
+// ═══════ DATA ═══════
+const nodes = [
+  // Row 0 — triggers
+  {id:'trigger-daily',x:180,y:30,w:160,h:36,label:'Daily 9am SGT',color:'#12AF6A',type:'trigger',info:'Scheduled task fires Mon–Fri at 9am SGT. Monday = full cycle. Tue–Fri = follow-up checks only.'},
+  {id:'trigger-ondemand',x:760,y:30,w:180,h:36,label:'Keith triggers manually',color:'#E8710A',type:'trigger',info:'Keith says "run outreach for SATS, Certis" in Cowork chat. Agent kicks off immediately.'},
+
+  // Row 1 — orchestrators
+  {id:'daily-skill',x:140,y:100,w:240,h:44,label:'daily / SKILL.md\n(orchestrator ~150 lines)',color:'#12AF6A',type:'file',info:'Lightweight orchestrator. Contains: machine guard, Chrome check, weekday gate, cycle ownership rule (Weekly only), and a run-order list that tells the agent which shared + phase files to read at each step. Does NOT contain messaging, scoring, or execution logic — those live in modules.'},
+  {id:'od-skill',x:720,y:100,w:260,h:44,label:'on-demand / SKILL.md\n(orchestrator ~120 lines)',color:'#E8710A',type:'file',info:'Lightweight orchestrator. Contains: machine guard, Chrome check, cycle ownership (On-Demand only), Telegram input collection flow. Tells agent which shared + phase files to read per step.'},
+
+  // Row 2 — first reads
+  {id:'learn-ops',x:420,y:100,w:220,h:44,label:'_shared / learnings-ops.md\n🧠 Navigation knowledge',color:'#ef4444',type:'learning',info:'Shared between both tasks. Contains: LinkedIn navigation tricks, Chrome tool patterns (find, ref-clicking, scroll_to), Sales Nav quirks, tab management, page load patterns.\n\nUpdated: 5–8x/week (every run that touches LinkedIn)\nBoth tasks read AND write.'},
+
+  // Row 3 — shared modules
+  {id:'credentials',x:30,y:200,w:140,h:36,label:'credentials.md',color:'#2C5CC5',type:'config',info:'Telegram Bot Token, Chat ID, Google Calendar ID, Keith\'s work email, Zoom link, tracker file path. Read-only — never modified by agent.'},
+  {id:'product-rules',x:190,y:200,w:140,h:36,label:'product-rules.md',color:'#2C5CC5',type:'config',info:'Regulated (FSI, Telco, Gov, Media) → Device42 only.\nNon-regulated → Full ITSM suite.\nExclusion list: Maybank, OCBC, Grab, etc.\nLinkedIn daily limits: 20 requests, 30 messages.'},
+  {id:'scoring',x:350,y:200,w:140,h:36,label:'scoring-rubric.md',color:'#2C5CC5',type:'skill',info:'ICP scoring: +3 decision-maker, +2 warm signal, +2 company size, +1 follow-up overdue. Tenure detection rules. Daily has Focused Account priority bonus.'},
+  {id:'telegram',x:510,y:200,w:140,h:36,label:'telegram-rules.md',color:'#2C5CC5',type:'skill',info:'Reply-to-message matching (critical — prevents task collision). Polling pattern, baseline_update_id, approval format, timeout handling.'},
+  {id:'meeting',x:670,y:200,w:150,h:36,label:'meeting-booking.md',color:'#2C5CC5',type:'skill',info:'Full booking flow: get email (never scrape), verify calendar slot, create gcal event with Zoom, confirm on LinkedIn, update tracker.'},
+  {id:'linkedin-exec',x:840,y:200,w:170,h:36,label:'linkedin-execution.md',color:'#2C5CC5',type:'skill',info:'Connection request flow (7 steps with note injection), 1st-degree direct message, security/CAPTCHA handling, bot detection wait times.'},
+
+  // Row 4 — messaging (big, central)
+  {id:'messaging',x:340,y:280,w:320,h:50,label:'_shared / messaging-framework.md\n📝 WHY YOU/WHY NOW + Cialdini + Pre-Send Checklist',color:'#2C5CC5',type:'skill-core',info:'~200 lines. The brain of message quality.\n\nContains: WHY YOU/WHY NOW framework, Cialdini influence layer (6 principles), ASEAN cultural rules, templates A–E (connection note, Day 3/7/14, InMail), tone rules, regional use cases, and the MANDATORY pre-send checklist (formatting, cultural, influence, CTA, filler checks).\n\n★ KEY CONNECTION: At the top, this file instructs the agent to check LEARNINGS.md patterns BEFORE drafting. If patterns exist for the prospect\'s industry/title, prefer the proven hook + principle.'},
+
+  // Row 5 — decision gate
+  {id:'gate-day',x:150,y:370,w:200,h:40,label:'Monday or Tue–Fri?',color:'#8b5cf6',type:'decision',info:'Monday = full prospecting cycle (search → score → draft → approve → send). Tue–Fri = follow-up checks only (acceptance, replies, next messages).'},
+  {id:'gate-od',x:720,y:370,w:200,h:40,label:'Existing prospects due?',color:'#8b5cf6',type:'decision',info:'On-demand always checks existing On-Demand prospects first (Phase 0A), then proceeds to new account search if Keith triggered new outreach.'},
+
+  // Row 6 — phases
+  {id:'ph-search-d',x:40,y:450,w:170,h:36,label:'phase-1-search.md',color:'#12AF6A',type:'phase',info:'Sales Nav search with Focused Account gate. Monday only. Title keywords, geography filter, tenure detection, exclusion check.'},
+  {id:'ph-followup',x:230,y:450,w:200,h:36,label:'follow-up-sequence.md',color:'#12AF6A',type:'phase',info:'5-stage follow-up: Connection Sent → Day 3 → Day 7 → Day 14 → Completed. Fast acceptance check via sent invitations page. Nudge template for non-acceptors. Runs Mon–Fri.'},
+  {id:'ph-0a-od',x:640,y:450,w:210,h:36,label:'phase-0a-follow-up.md',color:'#E8710A',type:'phase',info:'Checks existing On-Demand prospects before new outreach. Reads tracker for Connection Sent / Day 3 / Day 7 / Day 14 due items. Runs first every time.'},
+  {id:'ph-search-od',x:870,y:450,w:190,h:36,label:'phase-1-search.md',color:'#E8710A',type:'phase',info:'Sales Nav search per account Keith specified. No Focused Account gate (Keith pre-approved). Pre-check tracker for duplicates. Re-approach flow for ended cycles.'},
+
+  // Row 7 — execution
+  {id:'linkedin',x:350,y:540,w:160,h:40,label:'LinkedIn\n(Chrome browser)',color:'#6b7280',type:'external',info:'All LinkedIn actions via Claude in Chrome MCP tools. Uses find tool for element discovery, ref-based clicking, get_page_text for profile reads. Bot detection: 2–4 second waits between actions.'},
+  {id:'excel',x:540,y:540,w:160,h:40,label:'Excel Tracker\n(openpyxl)',color:'#6b7280',type:'external',info:'freshworks_prospecting_hub.xlsx — Prospect Tracker sheet. 19 columns. Row insertion with last-row safety check. Source column (6) for cycle ownership.'},
+  {id:'tg-bot',x:160,y:540,w:140,h:40,label:'Telegram Bot',color:'#6b7280',type:'external',info:'Telegram Bot API. Sends shortlists, approval digests, alerts. Reply-to-message matching isolates daily vs on-demand conversations.'},
+  {id:'gcal',x:740,y:540,w:160,h:40,label:'Google Calendar',color:'#6b7280',type:'external',info:'gcal_list_events for slot verification. gcal_create_event for meeting booking. Calendar ID: lkahfai2000@gmail.com. Asia/Singapore timezone.'},
+
+  // Row 8 — outcomes
+  {id:'outcome',x:380,y:640,w:240,h:40,label:'Outcome Detected\n✅ Accepted | 💬 Replied | ⏳ No Response',color:'#8b5cf6',type:'decision',info:'Every follow-up check produces outcomes. Each outcome triggers an effectiveness log entry with full context: hook used, Cialdini principle, CTA style, days to accept, result.'},
+
+  // Row 9 — learning files
+  {id:'learn-daily',x:140,y:740,w:260,h:50,label:'daily / LEARNINGS.md\n📊 Outcome Log + Patterns (Weekly)',color:'#ef4444',type:'learning',info:'Stores effectiveness data for Weekly-sourced prospects.\n\nOutcome Log: one entry per outcome with full context.\nPatterns Detected: agent writes insights after 30+ outcomes per funnel stage.\n\nUpdated: 3–4x/week\nConnection patterns emerge ~week 4–6\nDay 3 reply patterns ~week 6–8\nMeeting patterns ~month 3–4'},
+  {id:'learn-od',x:640,y:740,w:280,h:50,label:'on-demand / LEARNINGS.md\n📊 Outcome Log + Patterns (On-Demand)',color:'#ef4444',type:'learning',info:'Stores effectiveness data for On-Demand prospects.\n\nSame format as daily. Separate file because On-Demand prospects are higher-intent (Keith chose them specifically) and may show different patterns.\n\nUpdated: 2–3x/week'},
+
+  // Row 10 — feedback
+  {id:'feedback',x:340,y:850,w:320,h:44,label:'🔄 Patterns feed back into messaging-framework.md\nreads → better messages → better outcomes',color:'#12AF6A',type:'feedback',info:'The closed loop. When LEARNINGS.md has enough data (30+ per stage), patterns get written. Next run, messaging-framework.md instructs the agent to check those patterns before drafting. The agent then prefers proven hooks and principles for each industry/title combo.\n\nThis compounds: better messages → better outcomes → sharper patterns → even better messages.'},
+];
+
+const edges = [
+  // triggers → orchestrators
+  {from:'trigger-daily',to:'daily-skill',color:'#12AF6A'},
+  {from:'trigger-ondemand',to:'od-skill',color:'#E8710A'},
+
+  // orchestrators → learn-ops (first read)
+  {from:'daily-skill',to:'learn-ops',color:'#12AF6A',dash:true},
+  {from:'od-skill',to:'learn-ops',color:'#E8710A',dash:true},
+
+  // orchestrators → shared modules
+  {from:'daily-skill',to:'credentials',color:'#12AF6A',dash:true},
+  {from:'daily-skill',to:'product-rules',color:'#12AF6A',dash:true},
+  {from:'daily-skill',to:'messaging',color:'#12AF6A',dash:true},
+  {from:'od-skill',to:'messaging',color:'#E8710A',dash:true},
+  {from:'od-skill',to:'linkedin-exec',color:'#E8710A',dash:true},
+  {from:'od-skill',to:'meeting',color:'#E8710A',dash:true},
+
+  // orchestrators → decisions
+  {from:'daily-skill',to:'gate-day',color:'#12AF6A'},
+  {from:'od-skill',to:'gate-od',color:'#E8710A'},
+
+  // decisions → phases
+  {from:'gate-day',to:'ph-search-d',color:'#12AF6A',label:'Mon'},
+  {from:'gate-day',to:'ph-followup',color:'#12AF6A',label:'Tue–Fri'},
+  {from:'gate-od',to:'ph-0a-od',color:'#E8710A',label:'Always'},
+  {from:'gate-od',to:'ph-search-od',color:'#E8710A',label:'New accounts'},
+
+  // phases → external systems
+  {from:'ph-search-d',to:'linkedin',color:'#12AF6A'},
+  {from:'ph-followup',to:'linkedin',color:'#12AF6A'},
+  {from:'ph-followup',to:'tg-bot',color:'#12AF6A'},
+  {from:'ph-0a-od',to:'linkedin',color:'#E8710A'},
+  {from:'ph-search-od',to:'linkedin',color:'#E8710A'},
+  {from:'ph-followup',to:'excel',color:'#12AF6A'},
+  {from:'ph-0a-od',to:'excel',color:'#E8710A'},
+
+  // external → outcomes
+  {from:'linkedin',to:'outcome',color:'#6b7280'},
+  {from:'excel',to:'outcome',color:'#6b7280'},
+
+  // outcomes → learning
+  {from:'outcome',to:'learn-daily',color:'#ef4444',label:'Weekly prospects'},
+  {from:'outcome',to:'learn-od',color:'#ef4444',label:'On-Demand prospects'},
+
+  // learning → feedback
+  {from:'learn-daily',to:'feedback',color:'#ef4444'},
+  {from:'learn-od',to:'feedback',color:'#ef4444'},
+
+  // feedback → messaging (loop)
+  {from:'feedback',to:'messaging',color:'#12AF6A',dash:true,label:'next run'},
+];
+
+const nodeInfo = {};
+nodes.forEach(n => nodeInfo[n.id] = n);
+
+// ═══════ RENDER FLOWCHART ═══════
+function renderFlowchart(){
+  const svg = document.getElementById('flowSvg');
+  // Defs for arrowheads
+  let html = `<defs>`;
+  ['#12AF6A','#E8710A','#2C5CC5','#ef4444','#8b5cf6','#6b7280','#9ca3af'].forEach(c => {
+    const id = 'arrow-'+c.replace('#','');
+    html += `<marker id="${id}" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 3.5 L0 7 z" fill="${c}"/></marker>`;
+  });
+  html += `</defs>`;
+
+  // Draw edges
+  edges.forEach((e,i) => {
+    const f = nodeInfo[e.from], t = nodeInfo[e.to];
+    const fx = f.x+f.w/2, fy = f.y+f.h;
+    const tx = t.x+t.w/2, ty = t.y;
+    const mid = (fy+ty)/2;
+    const c = e.color||'#9ca3af';
+    const markerId = 'arrow-'+c.replace('#','');
+    const dashAttr = e.dash ? ' stroke-dasharray="5,4"' : '';
+    html += `<g class="edge" data-from="${e.from}" data-to="${e.to}">`;
+    html += `<path d="M${fx},${fy} C${fx},${mid} ${tx},${mid} ${tx},${ty}" stroke="${c}"${dashAttr} marker-end="url(#${markerId})"/>`;
+    if(e.label){
+      const lx=(fx+tx)/2, ly=mid-6;
+      html += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="9" fill="${c}" font-weight="600">${e.label}</text>`;
+    }
+    html += `</g>`;
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    const lines = n.label.split('\n');
+    const rx = n.type==='decision'?16:8;
+    let fill = n.color;
+    let textColor = 'white';
+    if(n.type==='config'||n.type==='skill'){fill=n.color+'18';textColor=n.color}
+    if(n.type==='skill-core'){fill='#2C5CC5';textColor='white'}
+    if(n.type==='learning'){fill='#ef4444';textColor='white'}
+    if(n.type==='feedback'){fill='#d1fae5';textColor='#065f46'}
+    if(n.type==='external'){fill='#f3f4f6';textColor='#374151'}
+
+    html += `<g class="node" data-id="${n.id}" onclick="selectNode('${n.id}')">`;
+    html += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${rx}" fill="${fill}" stroke="${n.color}" stroke-width="1.5"/>`;
+    lines.forEach((line,li) => {
+      const ty = n.y + n.h/2 + (li - (lines.length-1)/2)*14 + 4;
+      html += `<text x="${n.x+n.w/2}" y="${ty}" text-anchor="middle" font-size="${li===0?11:10}" font-weight="${li===0?'700':'500'}" fill="${textColor}">${line}</text>`;
+    });
+    html += `</g>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+// ═══════ RENDER LEARNING LOOPS ═══════
+function renderLearningLoops(){
+  const svg = document.getElementById('learnSvg');
+  let html = `<defs>
+    <marker id="arr-red" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto"><path d="M0 0L10 3.5L0 7z" fill="#ef4444"/></marker>
+    <marker id="arr-purple" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto"><path d="M0 0L10 3.5L0 7z" fill="#8b5cf6"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto"><path d="M0 0L10 3.5L0 7z" fill="#12AF6A"/></marker>
+    <marker id="arr-gray" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto"><path d="M0 0L10 3.5L0 7z" fill="#9ca3af"/></marker>
+  </defs>`;
+
+  function box(x,y,w,h,fill,stroke,label,sub,fontSize=12){
+    const lines = label.split('\n');
+    html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+    lines.forEach((l,i)=>{
+      html += `<text x="${x+w/2}" y="${y+20+(i*16)}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="${stroke==='#ef4444'||stroke==='#8b5cf6'?'white':stroke}">${l}</text>`;
+    });
+    if(sub){
+      html += `<text x="${x+w/2}" y="${y+h-10}" text-anchor="middle" font-size="9" fill="${stroke==='#ef4444'||stroke==='#8b5cf6'?'rgba(255,255,255,0.8)':'#9ca3af'}">${sub}</text>`;
+    }
+  }
+
+  function arrow(x1,y1,x2,y2,color,marker,dash){
+    const d = dash?' stroke-dasharray="5,3"':'';
+    html += `<path d="M${x1},${y1} L${x2},${y2}" stroke="${color}" stroke-width="2"${d} marker-end="url(#${marker})" fill="none"/>`;
+  }
+  function curveArrow(x1,y1,cx1,cy1,cx2,cy2,x2,y2,color,marker,dash){
+    const d = dash?' stroke-dasharray="5,3"':'';
+    html += `<path d="M${x1},${y1} C${cx1},${cy1} ${cx2},${cy2} ${x2},${y2}" stroke="${color}" stroke-width="2"${d} marker-end="url(#${marker})" fill="none"/>`;
+  }
+
+  // ── LOOP 1: Fast (Navigation) ──
+  html += `<text x="250" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#ef4444">🔴 FAST LOOP — Navigation Learning</text>`;
+  html += `<text x="250" y="42" text-anchor="middle" font-size="10" fill="#9ca3af">Updates every run · Compounds from day 1</text>`;
+
+  box(100,60,300,50,'#fee2e2','#ef4444','learnings-ops.md','_shared/ · both tasks read+write');
+  arrow(250,110,250,140,'#ef4444','arr-red');
+
+  box(100,140,300,44,'#dbeafe','#2C5CC5','Agent navigates LinkedIn','Uses find, ref-click, scroll_to, get_page_text',11);
+  arrow(250,184,250,210,'#9ca3af','arr-gray');
+
+  box(100,210,300,44,'#fae8ff','#8b5cf6','Hit a new pattern or problem?','',11);
+
+  // Yes branch
+  arrow(400,232,460,232,'#ef4444','arr-red');
+  box(460,210,200,44,'#fef3c7','#92400e','Discovers workaround','Solves it in real-time',10);
+  arrow(560,254,560,280,'#ef4444','arr-red');
+  box(460,280,200,40,'#ef4444','#ef4444','Appends to\nlearnings-ops.md','',10);
+
+  // No branch
+  arrow(250,254,250,290,'#12AF6A','arr-green');
+  box(100,290,300,36,'#d1fae5','#065f46','✅ Uses known fast method → faster execution','',10);
+
+  // Loop back arrow
+  curveArrow(560,320,560,360,60,360,100,78,'#ef4444','arr-red',true);
+  html += `<text x="60" y="355" font-size="9" fill="#ef4444" font-weight="600">Next run reads updated knowledge</text>`;
+
+  // ── LOOP 2: Slow (Effectiveness) ──
+  html += `<text x="250" y="410" text-anchor="middle" font-size="14" font-weight="800" fill="#8b5cf6">🟣 SLOW LOOP — Messaging Effectiveness</text>`;
+  html += `<text x="250" y="428" text-anchor="middle" font-size="10" fill="#9ca3af">Collects silently · Analyzes after 30+ outcomes per stage</text>`;
+
+  box(50,445,250,44,'#dbeafe','#2C5CC5','Phase 4: Draft messages','Reads messaging-framework.md',11);
+  arrow(175,489,175,515,'#2C5CC5','arr-gray');
+
+  box(50,515,250,44,'#fae8ff','#8b5cf6','Check LEARNINGS.md\nfor patterns','',11);
+
+  // Two branches from pattern check
+  arrow(300,537,370,537,'#8b5cf6','arr-purple');
+  box(370,520,200,34,'#d1fae5','#065f46','Patterns exist → use best hook','',10);
+
+  arrow(175,559,175,585,'#9ca3af','arr-gray');
+  box(50,585,250,34,'#f3f4f6','#6b7280','No patterns yet → use default framework','',10);
+
+  // Both merge → send
+  arrow(175,619,400,640,'#9ca3af','arr-gray');
+  arrow(470,554,400,640,'#9ca3af','arr-gray');
+
+  box(320,635,200,40,'#12AF6A','#12AF6A','Send message\non LinkedIn','',11);
+  arrow(420,675,420,700,'#9ca3af','arr-gray');
+
+  // Outcome detection
+  box(300,700,240,44,'#fae8ff','#8b5cf6','Follow-up check\ndetects outcome','',11);
+
+  // Log
+  arrow(540,722,600,722,'#ef4444','arr-red');
+  box(600,700,300,44,'#ef4444','#ef4444','Log to LEARNINGS.md\nname|company|hook|principle|result','',10);
+
+  // Volume gate
+  arrow(750,700,750,680,'#8b5cf6','arr-purple',true);
+  html += `<text x="850" y="676" font-size="9" fill="#8b5cf6" font-weight="600">30+ per stage?</text>`;
+  arrow(750,668,750,650,'#8b5cf6','arr-purple',true);
+  box(650,620,200,30,'#8b5cf6','#8b5cf6','Write PATTERN entry','',10);
+
+  // Loop back
+  curveArrow(650,635,500,600,200,500,112,489,'#8b5cf6','arr-purple',true);
+  html += `<text x="320" y="480" font-size="9" fill="#8b5cf6" font-weight="600">Next run reads patterns → drafts smarter</text>`;
+
+  svg.innerHTML = html;
+}
+
+// ═══════ RENDER TIMELINE ═══════
+function renderTimeline(){
+  const phases = [
+    {week:'Week 1',color:'#12AF6A',title:'Immediate — Navigation learning active',items:[
+      {text:'<strong>learnings-ops.md</strong> starts accumulating LinkedIn navigation patterns',bar:'#12AF6A',pct:30},
+      {text:'<strong>Outcome Log</strong> starts collecting (acceptance/no-response entries)',bar:'#dbeafe',pct:5},
+      {text:'Agent learns: find tool, ref-clicking, fast acceptance check, tab reuse',bar:'#12AF6A',pct:20},
+    ]},
+    {week:'Week 2–3',color:'#12AF6A',title:'Navigation compounds, data still collecting',items:[
+      {text:'<strong>learnings-ops.md</strong> — agent navigates LinkedIn 2–3x faster than week 1',bar:'#12AF6A',pct:60},
+      {text:'<strong>Outcome Log</strong> — ~15–20 entries accumulated. Still below 30 threshold.',bar:'#fbbf24',pct:15},
+      {text:'Chrome tool mastery: almost zero screenshot-then-guess loops',bar:'#12AF6A',pct:50},
+    ]},
+    {week:'Week 4–6',color:'#f59e0b',title:'First effectiveness patterns emerge',items:[
+      {text:'<strong>Connection Request patterns</strong> — 30+ resolved → agent writes first PATTERN entry',bar:'#8b5cf6',pct:40},
+      {text:'Example: "Social proof opening → 65% accept within 48h for FSI titles"',bar:'#8b5cf6',pct:35},
+      {text:'Agent starts preferring proven hooks when drafting for similar profiles',bar:'#12AF6A',pct:55},
+      {text:'<strong>learnings-ops.md</strong> now has 30+ navigation entries — LinkedIn runs are smooth',bar:'#12AF6A',pct:80},
+    ]},
+    {week:'Week 6–10',color:'#f59e0b',title:'Reply patterns emerge',items:[
+      {text:'<strong>Day 3 reply patterns</strong> — 30+ Day 3 messages sent + outcomes known',bar:'#8b5cf6',pct:50},
+      {text:'Example: "Authority principle (data point) gets 2x more replies than reciprocity for IT Ops Managers"',bar:'#8b5cf6',pct:45},
+      {text:'Agent learns which follow-up angles convert silence into replies, by industry',bar:'#12AF6A',pct:65},
+    ]},
+    {week:'Month 3–4',color:'#ef4444',title:'Meeting booking patterns emerge',items:[
+      {text:'<strong>Meeting Booked patterns</strong> — 30+ positive replies handled',bar:'#8b5cf6',pct:60},
+      {text:'Example: "Two-date specific CTA converts 3x better than open-ended for Director-level"',bar:'#8b5cf6',pct:55},
+      {text:'Full funnel optimised: connection → reply → meeting. Each stage data-backed.',bar:'#12AF6A',pct:75},
+    ]},
+    {week:'Month 6+',color:'#ef4444',title:'Deep pattern recognition',items:[
+      {text:'<strong>Country-level patterns</strong> — SG vs ID respond differently to same hooks',bar:'#8b5cf6',pct:70},
+      {text:'<strong>Title-level patterns</strong> — CIO vs IT Ops Manager need different approaches',bar:'#8b5cf6',pct:70},
+      {text:'<strong>Seasonal patterns</strong> — budget cycle timing affects reply rates',bar:'#8b5cf6',pct:50},
+      {text:'System is now self-optimising with minimal manual intervention',bar:'#12AF6A',pct:90},
+    ]},
+  ];
+
+  const ct = document.getElementById('timelineContent');
+  ct.innerHTML = phases.map(p => `
+    <div class="tl-phase">
+      <div class="tl-header">
+        <div class="tl-week${p.color==='#f59e0b'?' slow':''}${p.color==='#ef4444'?' late':''}">${p.week}</div>
+        <div class="tl-title">${p.title}</div>
+      </div>
+      <div class="tl-items">
+        ${p.items.map(it => `
+          <div class="tl-item">${it.text}<div class="tl-bar" style="background:${it.bar};width:${it.pct}%"></div></div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════ INTERACTION ═══════
+function selectNode(id){
+  const n = nodeInfo[id];
+  if(!n) return;
+
+  // Highlight connected
+  document.querySelectorAll('.node').forEach(el=>{
+    el.classList.add('dimmed');
+  });
+  document.querySelectorAll('.edge').forEach(el=>{
+    el.classList.add('dimmed');
+  });
+
+  // Find connected nodes
+  const connected = new Set([id]);
+  edges.forEach(e=>{
+    if(e.from===id||e.to===id){
+      connected.add(e.from);
+      connected.add(e.to);
+    }
+  });
+  connected.forEach(cid=>{
+    const el = document.querySelector(`.node[data-id="${cid}"]`);
+    if(el) el.classList.remove('dimmed');
+  });
+  edges.forEach(e=>{
+    if(e.from===id||e.to===id){
+      const el = document.querySelector(`.edge[data-from="${e.from}"][data-to="${e.to}"]`);
+      if(el) el.classList.remove('dimmed');
+    }
+  });
+
+  // Info panel
+  const types = {trigger:'Trigger',file:'Orchestrator',learning:'Learning File',config:'Config Module',skill:'Shared Skill Module','skill-core':'Core Skill Module',decision:'Decision Gate',phase:'Phase Module',external:'External System',feedback:'Feedback Loop'};
+  const colors = {trigger:n.color,file:n.color,learning:'#ef4444',config:'#2C5CC5',skill:'#2C5CC5','skill-core':'#2C5CC5',decision:'#8b5cf6',phase:n.color,external:'#6b7280',feedback:'#12AF6A'};
+
+  const panel = document.getElementById('infoPanel');
+  const content = document.getElementById('infoPanelContent');
+  const typeLabel = types[n.type]||'Module';
+  const typeColor = colors[n.type]||'#6b7280';
+
+  const inEdges = edges.filter(e=>e.to===id);
+  const outEdges = edges.filter(e=>e.from===id);
+
+  content.innerHTML = `
+    <h3>${n.label.split('\n')[0]}</h3>
+    <div class="ip-type" style="color:${typeColor}">${typeLabel}</div>
+    ${n.info.split('\n').map(p=>`<p>${p}</p>`).join('')}
+    ${inEdges.length?`<p style="margin-top:12px"><strong>Receives from:</strong></p>${inEdges.map(e=>`<span class="ip-tag" style="background:${nodeInfo[e.from].color}18;color:${nodeInfo[e.from].color}">${nodeInfo[e.from].label.split('\\n')[0]}</span>`).join('')}`:''}
+    ${outEdges.length?`<p style="margin-top:8px"><strong>Sends to:</strong></p>${outEdges.map(e=>`<span class="ip-tag" style="background:${nodeInfo[e.to].color}18;color:${nodeInfo[e.to].color}">${nodeInfo[e.to].label.split('\\n')[0]}</span>`).join('')}`:''}
+  `;
+  panel.classList.add('open');
+}
+
+function closePanel(){
+  document.getElementById('infoPanel').classList.remove('open');
+  document.querySelectorAll('.node').forEach(el=>el.classList.remove('dimmed'));
+  document.querySelectorAll('.edge').forEach(el=>el.classList.remove('dimmed'));
+}
+
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.view-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  event.target.classList.add('active');
+  closePanel();
+}
+
+// Init
+renderFlowchart();
+renderLearningLoops();
+renderTimeline();
+
+// Click outside to deselect
+document.addEventListener('click', e => {
+  if(!e.target.closest('.node') && !e.target.closest('.info-panel')){
+    closePanel();
+  }
+});
+</script>
+</body>
+</html>
