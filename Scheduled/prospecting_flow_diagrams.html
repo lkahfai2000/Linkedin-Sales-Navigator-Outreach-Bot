@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Prospecting — Process Flows</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e4e4e7; padding: 24px; }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .subtitle { font-size: 13px; color: #71717a; margin-bottom: 32px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .tab { padding: 8px 20px; border-radius: 8px; border: 1px solid #27272a; background: #18181b; cursor: pointer; font-size: 13px; font-weight: 500; color: #a1a1aa; transition: all 0.2s; }
+  .tab.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  .tab:hover:not(.active) { border-color: #3f3f46; color: #d4d4d8; }
+  .flow-container { display: none; }
+  .flow-container.active { display: block; }
+
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  .node {
+    border-radius: 12px; padding: 16px 24px; text-align: center;
+    min-width: 340px; max-width: 520px; position: relative;
+    font-size: 13px; line-height: 1.5;
+  }
+  .node .label { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .node .detail { color: #a1a1aa; font-size: 12px; }
+
+  .guard { background: #2d1a1a; border: 1.5px solid #7f1d1d; }
+  .guard .label { color: #fca5a5; }
+  .check { background: #1a2d1a; border: 1.5px solid #14532d; }
+  .check .label { color: #86efac; }
+  .action { background: #1a1a2d; border: 1.5px solid #1e3a5f; }
+  .action .label { color: #93c5fd; }
+  .telegram { background: #2d2a1a; border: 1.5px solid #713f12; }
+  .telegram .label { color: #fde68a; }
+  .decision { background: #2d1a2d; border: 1.5px solid #581c87; }
+  .decision .label { color: #d8b4fe; }
+  .excel { background: #1a2d2d; border: 1.5px solid #134e4a; }
+  .excel .label { color: #5eead4; }
+  .end { background: #27272a; border: 1.5px solid #3f3f46; }
+  .end .label { color: #d4d4d8; }
+
+  .arrow {
+    width: 2px; height: 28px; background: #3f3f46; position: relative;
+  }
+  .arrow::after {
+    content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    border-left: 5px solid transparent; border-right: 5px solid transparent;
+    border-top: 6px solid #3f3f46;
+  }
+  .arrow-label {
+    font-size: 10px; color: #71717a; text-align: center; padding: 2px 8px;
+    background: #18181b; border-radius: 4px; margin: -4px 0;
+  }
+
+  .branch {
+    display: flex; gap: 16px; align-items: flex-start; justify-content: center;
+    width: 100%; flex-wrap: wrap;
+  }
+  .branch-col { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  .phase-header {
+    width: 100%; text-align: left; padding: 12px 0 4px 0;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #525252; border-top: 1px solid #27272a; margin-top: 16px;
+  }
+
+  .section { margin-bottom: 48px; }
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .section-sub { font-size: 12px; color: #71717a; margin-bottom: 20px; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #a1a1aa; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>LinkedIn Prospecting — Process Flows</h1>
+<p class="subtitle">Keith Liew · Freshworks SG/ID · Week of 9 Mar 2026</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#7f1d1d"></div>Guard / Block</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#14532d"></div>Check / Verify</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1e3a5f"></div>Action (LinkedIn)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#713f12"></div>Telegram</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#581c87"></div>Decision</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#134e4a"></div>Excel Tracker</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('daily')">Daily Prospecting</div>
+  <div class="tab" onclick="showTab('ondemand')">On-Demand Outreach</div>
+</div>
+
+<!-- ===== DAILY PROSPECTING FLOW ===== -->
+<div class="flow-container active" id="daily">
+  <div class="section">
+    <div class="section-title">Daily LinkedIn Prospecting</div>
+    <div class="section-sub">Runs Mon–Fri 9am SGT · Cron: 0 9 * * 1-5 · Owns "Weekly" prospects only</div>
+
+    <div class="flow">
+      <div class="phase-header">Pre-flight checks</div>
+
+      <div class="node guard">
+        <div class="label">Machine Guard</div>
+        <div class="detail">Read workstation.nosync/marker → must be "freshworks-work-laptop"<br>❌ Fail → abort, no action taken</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node check">
+        <div class="label">Chrome Connection Check</div>
+        <div class="detail">Call tabs_context_mcp → verify Chrome extension active<br>❌ Fail → Telegram alert with active prospect count, STOP</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 1 — Follow-up check (Tue–Fri)</div>
+
+      <div class="node excel">
+        <div class="label">Read Prospect Tracker</div>
+        <div class="detail">Filter: Source = "Weekly" ONLY<br>Collect prospects by stage: Connection Sent, Day 3, Day 7, Day 14<br>Stage matching is prefix-tolerant ("A - Connection Sent" = "Connection Sent")</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Check LinkedIn for Each Prospect</div>
+        <div class="detail"><strong>Connection Sent:</strong> Visit profile → check if 1st degree (accepted)<br><strong>Day 3/7/14:</strong> Check messaging for replies<br>Also check sent invitations page for bulk acceptance detection</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node decision">
+        <div class="label">Classify Each Prospect</div>
+        <div class="detail">Accepted → queue Day 3 first message<br>Replied → flag for Keith (Telegram alert)<br>Day N due → queue next follow-up<br>No change → skip</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Send Queued Messages</div>
+        <div class="detail">Day 3: first message with call-day CTA<br>Day 7: follow-up nudge<br>Day 14: final follow-up<br>Wait 3–5 sec between each send</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node excel">
+        <div class="label">Update Tracker</div>
+        <div class="detail">Stage → next stage, Last Touched → today, Next Action Date → today + N<br>Append [SENT] to message draft column · Source stays "Weekly"</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node telegram">
+        <div class="label">Telegram Follow-up Summary</div>
+        <div class="detail">Only if something happened: acceptances, messages sent, replies detected<br>No noise if nothing changed</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 2–7 — New prospecting (Monday only)</div>
+
+      <div class="node decision">
+        <div class="label">Is it Monday?</div>
+        <div class="detail">Monday → new prospecting cycle from Focused Accounts<br>Tue–Fri → follow-up check only (above), then STOP</div>
+      </div>
+      <div class="arrow"></div>
+      <div class="arrow-label">Monday</div>
+      <div class="arrow"></div>
+
+      <div class="node excel">
+        <div class="label">Read Focused Accounts List</div>
+        <div class="detail">Excel "Focused Accounts" sheet → get prioritised target companies<br>Cross-check against Prospect Tracker for deduplication</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Sales Nav Search</div>
+        <div class="detail">Search each focused account for ICP-matching contacts<br>Apply title filters: CIO, CTO, VP IT, Head of IT, etc.<br>Score candidates (decision-maker weight, warm signals, connection degree)</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node telegram">
+        <div class="label">Telegram Shortlist for Approval</div>
+        <div class="detail">Send scored shortlist → Keith replies APPROVE ALL / APPROVE 1,3 / SWAP / SKIP<br>Uses swipe-reply matching (message_id) to prevent cross-task contamination</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Draft Connection Notes</div>
+        <div class="detail">"WHY YOU, WHY NOW" framework · ≤300 chars<br>Regulated → Device42 only · Non-regulated → Full ITSM<br>ASEAN cultural rule: never open with pain point</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Send Connection Requests on LinkedIn</div>
+        <div class="detail">Visit each profile → Connect with note<br>Wait 2–4 sec between actions · Max 20/day<br>If already connected (1st) → send first message directly</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node excel">
+        <div class="label">Write to Prospect Tracker</div>
+        <div class="detail">New rows: Source = "Weekly" · Stage = "A - Connection Sent"<br>Find last populated row → write at row+1 · Verify no duplicates<br>Set Next Action Date → today + 3 days</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node telegram">
+        <div class="label">Telegram Execution Summary</div>
+        <div class="detail">✅ X connections sent · 📊 Tracker updated<br>List each prospect with company and stage</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node end">
+        <div class="label">Done — next run tomorrow 9am</div>
+        <div class="detail">Tue–Fri: follow-up checks only · Next Monday: new cycle</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ON-DEMAND OUTREACH FLOW ===== -->
+<div class="flow-container" id="ondemand">
+  <div class="section">
+    <div class="section-title">On-Demand Outreach</div>
+    <div class="section-sub">Manual trigger · Keith specifies target accounts · Owns "On-Demand" prospects only</div>
+
+    <div class="flow">
+      <div class="phase-header">Pre-flight checks</div>
+
+      <div class="node guard">
+        <div class="label">Machine Guard</div>
+        <div class="detail">Read workstation.nosync/marker → must be "freshworks-work-laptop"<br>❌ Fail → abort, no action taken</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node check">
+        <div class="label">Chrome Connection Check</div>
+        <div class="detail">Call tabs_context_mcp → verify Chrome extension active<br>❌ Fail → Telegram alert, STOP</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 0A — Follow-up check on existing On-Demand prospects</div>
+
+      <div class="node excel">
+        <div class="label">Read On-Demand Prospects from Tracker</div>
+        <div class="detail">Filter: Source = "On-Demand" ONLY<br>Collect: Connection Sent (check acceptance), Day 3/7/14 (check replies)<br>Prefix-tolerant stage matching</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Check LinkedIn Status</div>
+        <div class="detail">Connection Sent → visit profile, check 1st degree<br>Day 3/7/14 → check messaging for replies<br>Wait 3 sec per profile load</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Send Messages to Accepted/Due</div>
+        <div class="detail">Accepted → send Day 3 first message (fast CTA version)<br>Day 3 due → send Day 7 · Day 7 due → send Day 14</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node excel">
+        <div class="label">Update Tracker</div>
+        <div class="detail">Advance stages, update Last Touched & Next Action Date</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node telegram">
+        <div class="label">Follow-up Telegram Summary</div>
+        <div class="detail">Only if actions taken — no noise otherwise</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 0 — Collect accounts from Keith</div>
+
+      <div class="node telegram">
+        <div class="label">Ask Keith: Which Accounts?</div>
+        <div class="detail">Telegram: "Which accounts do you want to target?"<br>Capture message_id for swipe-reply matching<br>Poll getUpdates every 30s, up to 10 min</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node telegram">
+        <div class="label">Ask: How Many + Context?</div>
+        <div class="detail">"How many contacts per account?" + "Any context?"<br>Keith replies with count + context per account OR "research it"</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 1 — Pre-check & Sales Nav search</div>
+
+      <div class="node excel">
+        <div class="label">⚠️ MANDATORY: Read Entire Tracker</div>
+        <div class="detail">Check ALL rows before searching Sales Nav<br>Active Cycle → DROP · Converted → DROP<br>Cycle Ended → ASK KEITH (Telegram re-approach flow)</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node decision">
+        <div class="label">Any Cycle-Ended Prospects?</div>
+        <div class="detail">Yes → Telegram: RE-APPROACH ALL / RE-APPROACH [Name] / SKIP<br>No → proceed to Sales Nav search</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node action">
+        <div class="label">Sales Nav Search per Account</div>
+        <div class="detail">Title filters: CIO, CTO, VP IT, Head of IT, etc.<br>If "research it" → 3-min account research (news + company page)<br>Collect 2× candidates per account for backup options</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 2 — Score & prioritise</div>
+
+      <div class="node check">
+        <div class="label">Score Candidates (out of 10)</div>
+        <div class="detail">+3 decision-maker title · +2 strong influencer · +2 warm signal<br>+2 if 2nd degree · +1 if 1st degree<br>New role ≤6 months bonus · Sort by score, pick top N</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 3 — Telegram approval</div>
+
+      <div class="node telegram">
+        <div class="label">Send Shortlist for Approval</div>
+        <div class="detail">Formatted digest: Name, Title, Score, Degree, Warm Signal, Product Tag<br>APPROVE ALL / APPROVE 1,3 / SWAP 2 / SKIP [name]<br>Swipe-reply matching · 30-min reminder · 60-min timeout</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 3B — Call day slots</div>
+
+      <div class="node check">
+        <div class="label">Read Call Days from Excel</div>
+        <div class="detail">ICP Filters sheet → Call Day 1 & 2<br>If empty → ask Keith via Telegram<br>Verify against Google Calendar (2–4pm SGT window)</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 4 — Draft messages</div>
+
+      <div class="node action">
+        <div class="label">Draft Connection Notes & First Messages</div>
+        <div class="detail">"WHY YOU, WHY NOW" framework<br>(A) Connection note: ≤300 chars, peer-to-peer tone<br>(B) First message: fast CTA with 2 specific call-day slots<br>Re-approach variants if flagged · Regulated = Device42 only</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 5 — LinkedIn execution</div>
+
+      <div class="node action">
+        <div class="label">Send Connection Requests</div>
+        <div class="detail">Visit each profile → Connect with note<br>1st degree → skip connection, send first message directly<br>Wait 2–4 sec between actions · Max 20 connections/day</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 7 — Tracker update</div>
+
+      <div class="node excel">
+        <div class="label">Write to Prospect Tracker</div>
+        <div class="detail">Find last populated row → write at row+1<br>Source = "On-Demand" (mandatory) · Stage = "A - Connection Sent"<br>Re-approach: update existing row, don't create new<br>Post-write duplicate verification</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="phase-header">Phase 8 — Wrap-up</div>
+
+      <div class="node telegram">
+        <div class="label">Telegram Execution Summary</div>
+        <div class="detail">✅ X connections sent across Y accounts<br>Per-prospect: Name, Company, Score, Stage</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node check">
+        <div class="label">Schedule EOD Acceptance Check</div>
+        <div class="detail">Create one-time scheduled task for 5pm SGT same day<br>Checks sent invitations + Sales Nav profiles<br>Sends Telegram summary of any acceptances</div>
+      </div>
+      <div class="arrow"></div>
+
+      <div class="node end">
+        <div class="label">Done — follow-ups handled by this task on next trigger</div>
+        <div class="detail">Phase 0A runs first on every trigger to check On-Demand follow-ups</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.flow-container').forEach(f => f.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

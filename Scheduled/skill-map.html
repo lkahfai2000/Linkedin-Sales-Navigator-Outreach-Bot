@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Prospecting System — Skill Map</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e1e4e8; min-height: 100vh; padding: 24px; }
+
+  h1 { text-align: center; font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .subtitle { text-align: center; font-size: 13px; color: #8b949e; margin-bottom: 32px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; max-width: 1100px; margin: 0 auto; }
+
+  .section { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; }
+  .section.full-width { grid-column: 1 / -1; }
+  .section.two-col { grid-column: span 2; }
+
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-label .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-blue { background: #58a6ff; }
+  .dot-green { background: #3fb950; }
+  .dot-orange { background: #d29922; }
+  .dot-purple { background: #bc8cff; }
+  .dot-red { background: #f85149; }
+
+  .file-btn {
+    display: block; width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 8px;
+    background: #0d1117; border: 1px solid #30363d; border-radius: 8px; color: #c9d1d9;
+    font-size: 13px; cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+    position: relative;
+  }
+  .file-btn:hover { background: #1c2333; border-color: #58a6ff; color: #fff; transform: translateX(3px); }
+  .file-btn:last-child { margin-bottom: 0; }
+
+  .file-btn .file-name { font-weight: 600; display: block; margin-bottom: 2px; }
+  .file-btn .file-desc { font-size: 11px; color: #8b949e; display: block; }
+  .file-btn:hover .file-desc { color: #b1bac4; }
+
+  .file-btn .badge {
+    position: absolute; top: 10px; right: 12px; font-size: 9px; font-weight: 700;
+    padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-skill { background: #1f3a2d; color: #3fb950; }
+  .badge-phase { background: #2a1f0d; color: #d29922; }
+  .badge-shared { background: #1a2233; color: #58a6ff; }
+  .badge-data { background: #271a33; color: #bc8cff; }
+
+  .arrow-row { grid-column: 1 / -1; text-align: center; padding: 4px 0; }
+  .arrow-row svg { width: 24px; height: 24px; fill: #30363d; }
+
+  .legend { grid-column: 1 / -1; display: flex; gap: 20px; justify-content: center; padding: 8px 0; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8b949e; }
+
+  /* Detail panel */
+  .detail-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center;
+  }
+  .detail-overlay.active { display: flex; }
+  .detail-panel {
+    background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+    width: 90%; max-width: 700px; max-height: 80vh; overflow-y: auto; padding: 28px;
+  }
+  .detail-panel h2 { font-size: 18px; margin-bottom: 4px; }
+  .detail-panel .detail-path { font-size: 12px; color: #58a6ff; margin-bottom: 16px; font-family: monospace; }
+  .detail-panel .detail-desc { font-size: 14px; color: #c9d1d9; line-height: 1.7; }
+  .detail-panel .detail-desc p { margin-bottom: 10px; }
+  .detail-panel .detail-desc code { background: #0d1117; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #d29922; }
+  .close-btn {
+    float: right; background: none; border: 1px solid #30363d; color: #8b949e;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  .close-btn:hover { border-color: #f85149; color: #f85149; }
+
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: 1fr; }
+    .section.two-col { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<h1>LinkedIn Prospecting System</h1>
+<p class="subtitle">Keith Liew — Freshworks SG/ID &nbsp;|&nbsp; Click any file to view details</p>
+
+<div class="grid">
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><span class="dot dot-green"></span> SKILL.md (orchestrators)</div>
+    <div class="legend-item"><span class="dot dot-orange"></span> Phase files</div>
+    <div class="legend-item"><span class="dot dot-blue"></span> Shared modules</div>
+    <div class="legend-item"><span class="dot dot-purple"></span> Data / tracker</div>
+    <div class="legend-item"><span class="dot dot-red"></span> Runtime state</div>
+  </div>
+
+  <!-- DAILY TASK -->
+  <div class="section two-col">
+    <div class="section-label"><span class="dot dot-green"></span> DAILY-LINKEDIN-PROSPECTING (Mon–Fri 9am SGT)</div>
+
+    <a class="file-btn" onclick="showDetail('daily-skill')">
+      <span class="badge badge-skill">SKILL</span>
+      <span class="file-name">SKILL.md</span>
+      <span class="file-desc">13-step orchestrator — Step 0 (load + morning catch-up) → Step 13 (meeting booking)</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-scheduling')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/scheduling-rules.md</span>
+      <span class="file-desc">Step 3 — Mon full cycle vs Tue–Fri follow-up only vs weekend</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-meeting-slots')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-0a-meeting-slots.md</span>
+      <span class="file-desc">Step 4 — Ask Keith for 2 call days via Telegram</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-read-config')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-0-read-config.md</span>
+      <span class="file-desc">Step 5 — Load ICP filters, Focused Accounts, tracker data</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-search')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-1-search.md</span>
+      <span class="file-desc">Step 6 — Sales Nav search → Focused Account gate → score</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-followup')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/follow-up-sequence.md</span>
+      <span class="file-desc">Step 8 — 5-stage follow-up engine (Day 3 → Day 7 → Day 14 → InMail → Re-approach)</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-tracker')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-7-tracker-update.md</span>
+      <span class="file-desc">Step 10 — Tracker update + Telegram digest format</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-learnings')">
+      <span class="badge badge-data">DATA</span>
+      <span class="file-name">LEARNINGS.md</span>
+      <span class="file-desc">Outreach effectiveness log — outcomes, patterns, reply handling</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('daily-runstate')">
+      <span class="badge" style="background:#2d1a1a;color:#f85149;">STATE</span>
+      <span class="file-name">run-state-today.md</span>
+      <span class="file-desc">Today's checkpoint — resume from last completed step</span>
+    </a>
+  </div>
+
+  <!-- ON-DEMAND TASK -->
+  <div class="section">
+    <div class="section-label"><span class="dot dot-green"></span> ON-DEMAND-OUTREACH (Keith triggers)</div>
+
+    <a class="file-btn" onclick="showDetail('od-skill')">
+      <span class="badge badge-skill">SKILL</span>
+      <span class="file-name">SKILL.md</span>
+      <span class="file-desc">10-step orchestrator — account collection → search → draft → execute → EOD</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-followup')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-0a-follow-up-check.md</span>
+      <span class="file-desc">Pre-outreach follow-up check for accepted prospects</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-collect')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-0-collect-accounts.md</span>
+      <span class="file-desc">Collect target accounts + context from Keith via Telegram</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-search')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-1-search.md</span>
+      <span class="file-desc">Sales Nav search for on-demand accounts</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-tracker')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-7-tracker-update.md</span>
+      <span class="file-desc">Tracker update + EOD summary</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-eod')">
+      <span class="badge badge-phase">PHASE</span>
+      <span class="file-name">phases/phase-8-eod-check.md</span>
+      <span class="file-desc">Scheduled EOD acceptance check</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-learnings')">
+      <span class="badge badge-data">DATA</span>
+      <span class="file-name">LEARNINGS.md</span>
+      <span class="file-desc">On-demand outreach effectiveness log</span>
+    </a>
+
+    <a class="file-btn" onclick="showDetail('od-runstate')">
+      <span class="badge" style="background:#2d1a1a;color:#f85149;">STATE</span>
+      <span class="file-name">run-state-today.md</span>
+      <span class="file-desc">Today's checkpoint for on-demand runs</span>
+    </a>
+  </div>
+
+  <!-- SHARED MODULES -->
+  <div class="section full-width">
+    <div class="section-label"><span class="dot dot-blue"></span> _SHARED — Used by both tasks</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+
+      <a class="file-btn" onclick="showDetail('sh-messaging')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">messaging-framework.md</span>
+        <span class="file-desc">Templates A–H, tone rules, banned phrases, pre-send checklist, Opus 4.6 directive</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-telegram')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">telegram-rules.md</span>
+        <span class="file-desc">Short-polling (timeout=0), reply matching, 409 recovery, collision scenarios</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-linkedin')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">linkedin-execution.md</span>
+        <span class="file-desc">Chrome automation — send connections, messages, InMails, human-like pacing</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-scoring')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">scoring-rubric.md</span>
+        <span class="file-desc">Prospect scoring — title, industry, company size, signals</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-product')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">product-rules.md</span>
+        <span class="file-desc">Regulated vs non-regulated routing, exclusion list, daily limits</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-meeting')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">meeting-booking.md</span>
+        <span class="file-desc">Full meeting booking flow — Calendar + Zoom + confirmation</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-seller')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">seller-context.md</span>
+        <span class="file-desc">Keith's role, Freshworks positioning, SG/ID territory</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-credentials')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">credentials.md</span>
+        <span class="file-desc">Telegram bot token, Calendar, Zoom, tracker file location</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-runstate')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">run-state.md</span>
+        <span class="file-desc">Checkpoint system — resume tables, morning catch-up rule, important rules</span>
+      </a>
+
+      <a class="file-btn" onclick="showDetail('sh-learnings-ops')">
+        <span class="badge badge-shared">SHARED</span>
+        <span class="file-name">learnings-ops.md</span>
+        <span class="file-desc">Navigation shortcuts, Chrome/browser learnings, LinkedIn quirks</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- DATA FILES -->
+  <div class="section full-width">
+    <div class="section-label"><span class="dot dot-purple"></span> DATA FILES</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+      <a class="file-btn" onclick="showDetail('data-tracker')">
+        <span class="badge badge-data">DATA</span>
+        <span class="file-name">freshworks_prospecting_hub.xlsx</span>
+        <span class="file-desc">Master tracker — Focused Accounts, Weekly Prospects, Distributor Focus 30</span>
+      </a>
+      <a class="file-btn" onclick="showDetail('data-followup')">
+        <span class="badge badge-data">DATA</span>
+        <span class="file-name">outreach-followup-check/SKILL.md</span>
+        <span class="file-desc">Standalone follow-up check task (scheduled separately)</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-panel">
+    <button class="close-btn" onclick="closeDetail()">ESC &times;</button>
+    <h2 id="detailTitle"></h2>
+    <div class="detail-path" id="detailPath"></div>
+    <div class="detail-desc" id="detailDesc"></div>
+  </div>
+</div>
+
+<script>
+const details = {
+  'daily-skill': {
+    title: 'Daily LinkedIn Prospecting — SKILL.md',
+    path: 'daily-linkedin-prospecting/SKILL.md',
+    desc: `<p>The main orchestrator for the daily scheduled task. Runs Mon–Fri at 9am SGT.</p>
+<p><strong>13 Steps:</strong></p>
+<p><strong>Step 0</strong> — Load knowledge, check for resume, read learnings/config, <strong>morning catch-up (0e)</strong> if yesterday's EOD was missed.</p>
+<p><strong>Step 1</strong> — Machine guard (verify correct laptop)</p>
+<p><strong>Step 2</strong> — Chrome connection check</p>
+<p><strong>Step 3</strong> — Determine run type (Mon=full, Tue-Fri=follow-up, Weekend=skip)</p>
+<p><strong>Step 4</strong> — Ask call days (Mon only)</p>
+<p><strong>Step 5</strong> — Read config + ICP filters (Mon only)</p>
+<p><strong>Step 6</strong> — Sales Nav search + score (Mon only)</p>
+<p><strong>Step 7</strong> — Draft messages + Telegram approval (Mon only). Uses <code>claude-opus-4-6</code>. Template A = ONE sentence, connect only.</p>
+<p><strong>Step 8</strong> — Follow-up check (every weekday) — 5-stage sequence</p>
+<p><strong>Step 9</strong> — Execute on LinkedIn (Mon only)</p>
+<p><strong>Step 10</strong> — Update tracker + mandatory EOD summary via Telegram</p>
+<p><strong>Step 11</strong> — Log effectiveness to LEARNINGS.md</p>
+<p><strong>Step 12</strong> — Schedule 5pm EOD acceptance check (Mon only)</p>
+<p><strong>Step 13</strong> — Meeting booking (if triggered)</p>`
+  },
+  'daily-scheduling': {
+    title: 'Scheduling Rules',
+    path: 'daily-linkedin-prospecting/phases/scheduling-rules.md',
+    desc: `<p>Determines what kind of run to execute based on the day of week.</p>
+<p><strong>Monday</strong> — Full prospecting cycle: search, score, draft, approve, execute, follow-ups.</p>
+<p><strong>Tuesday–Friday</strong> — Follow-up only: check acceptances, send due follow-up messages, handle replies.</p>
+<p><strong>Saturday/Sunday</strong> — Send weekend skip message via Telegram, exit.</p>`
+  },
+  'daily-meeting-slots': {
+    title: 'Meeting Slots',
+    path: 'daily-linkedin-prospecting/phases/phase-0a-meeting-slots.md',
+    desc: `<p>Step 4 (Monday only). Asks Keith via Telegram for 2 preferred call days this week.</p>
+<p>These slots are used in Day 3+ follow-up CTAs: "How about [Day 1] or [Day 2], [time in prospect's timezone]?"</p>
+<p>Stores call days in the checkpoint so they're not re-asked on resume.</p>`
+  },
+  'daily-read-config': {
+    title: 'Read Config',
+    path: 'daily-linkedin-prospecting/phases/phase-0-read-config.md',
+    desc: `<p>Step 5 (Monday only). Loads ICP filter criteria, the Focused Accounts list from the tracker, and current pipeline state.</p>
+<p>ICP = enterprise IT decision-makers at Focused Accounts in SG/ID.</p>`
+  },
+  'daily-search': {
+    title: 'Search & Score',
+    path: 'daily-linkedin-prospecting/phases/phase-1-search.md',
+    desc: `<p>Step 6 (Monday only). Opens LinkedIn Sales Navigator via Chrome, searches for prospects matching ICP filters.</p>
+<p>Applies the <strong>Focused Account gate</strong> — only prospects at companies on the Focused Accounts list pass.</p>
+<p>Each prospect is scored using <code>scoring-rubric.md</code> (title fit, industry, company size, activity signals).</p>`
+  },
+  'daily-followup': {
+    title: 'Follow-up Sequence',
+    path: 'daily-linkedin-prospecting/phases/follow-up-sequence.md',
+    desc: `<p>Step 8 (every weekday). The 5-stage follow-up engine:</p>
+<p><strong>Stage 1</strong> — Check for new acceptances → queue Day 3 message (Template B)</p>
+<p><strong>Stage 2</strong> — Day 7 follow-up (Template C) for prospects who haven't replied</p>
+<p><strong>Stage 3</strong> — Day 14 final follow-up (Template D)</p>
+<p><strong>Stage 4</strong> — InMail for non-acceptors (Template E)</p>
+<p><strong>Stage 5</strong> — Re-approach connection note for previously expired prospects (Template F)</p>
+<p>Non-acceptor nudge uses category social proof, never "just following up."</p>`
+  },
+  'daily-tracker': {
+    title: 'Tracker Update',
+    path: 'daily-linkedin-prospecting/phases/phase-7-tracker-update.md',
+    desc: `<p>Step 10. Updates <code>freshworks_prospecting_hub.xlsx</code> with all changes from this run (new prospects, stage changes, dates, notes).</p>
+<p>Then sends the mandatory EOD summary via Telegram (template lives in SKILL.md Step 10).</p>`
+  },
+  'daily-learnings': {
+    title: 'LEARNINGS.md (Daily)',
+    path: 'daily-linkedin-prospecting/LEARNINGS.md',
+    desc: `<p>Outreach effectiveness log for the daily task. Tracks outcomes in real-time during each run.</p>
+<p>Logs: acceptance rates, reply rates, days-to-accept, which hooks/Cialdini principles worked, objection types, reply handling outcomes.</p>
+<p>Pattern analysis starts after 30+ resolved outcomes per funnel stage.</p>`
+  },
+  'daily-runstate': {
+    title: 'Run State (Daily)',
+    path: 'daily-linkedin-prospecting/run-state-today.md',
+    desc: `<p>Today's checkpoint file. Written after every step. Enables same-day resume without re-doing completed work or re-asking Keith questions he already answered.</p>
+<p>Contains: last completed step, run status, stored data (call days, approvals, accounts), EOD check task ID, reply handling records.</p>`
+  },
+  'od-skill': {
+    title: 'On-Demand Outreach — SKILL.md',
+    path: 'on-demand-outreach/SKILL.md',
+    desc: `<p>Orchestrator for Keith-triggered outreach runs. Used when Keith wants to target specific accounts outside the Monday cycle.</p>
+<p><strong>Key differences from daily task:</strong></p>
+<p>• Keith provides target accounts + optional context via Telegram</p>
+<p>• Template A can weave in Keith's context if provided (context override rule)</p>
+<p>• Runs any time Keith triggers it, not on a schedule</p>
+<p>• Uses <code>claude-opus-4-6</code> for all message drafting</p>
+<p>• Step 10 has its own EOD summary template (includes "accounts targeted" section)</p>`
+  },
+  'od-followup': {
+    title: 'Pre-Outreach Follow-up Check',
+    path: 'on-demand-outreach/phases/phase-0a-follow-up-check.md',
+    desc: `<p>Runs before new outreach begins. Checks if any previously contacted prospects have accepted or replied since last run.</p>
+<p>For accepted prospects: reads <code>messaging-framework.md</code> Template B, runs pre-send checklist, gets Telegram approval BEFORE sending Day 3 messages.</p>`
+  },
+  'od-collect': {
+    title: 'Collect Accounts',
+    path: 'on-demand-outreach/phases/phase-0-collect-accounts.md',
+    desc: `<p>Asks Keith via Telegram which accounts to target, how many prospects per account, and any context.</p>
+<p>Context examples: "recent meeting with VP Infra", "saw them at event", "competitor displacement".</p>
+<p>If Keith provides context, it's used to customize Template A connection notes.</p>`
+  },
+  'od-search': {
+    title: 'Search (On-Demand)',
+    path: 'on-demand-outreach/phases/phase-1-search.md',
+    desc: `<p>Sales Navigator search for the specific accounts Keith requested. Same scoring rubric as daily task, but focused on Keith's target list rather than the full Focused Accounts sheet.</p>`
+  },
+  'od-tracker': {
+    title: 'Tracker Update (On-Demand)',
+    path: 'on-demand-outreach/phases/phase-7-tracker-update.md',
+    desc: `<p>Updates the tracker and sends EOD summary. Redirects to SKILL.md Step 10 for the authoritative Telegram template.</p>`
+  },
+  'od-eod': {
+    title: 'EOD Acceptance Check',
+    path: 'on-demand-outreach/phases/phase-8-eod-check.md',
+    desc: `<p>Scheduled one-time task (typically 5pm SGT) to check if anyone accepted the connection requests sent earlier in the day.</p>
+<p>If acceptances found: sends Day 3 message immediately + Telegram alert.</p>`
+  },
+  'od-learnings': {
+    title: 'LEARNINGS.md (On-Demand)',
+    path: 'on-demand-outreach/LEARNINGS.md',
+    desc: `<p>Effectiveness log specific to on-demand outreach runs. Same format as daily task — outcomes, hooks, Cialdini principles, reply handling.</p>`
+  },
+  'od-runstate': {
+    title: 'Run State (On-Demand)',
+    path: 'on-demand-outreach/run-state-today.md',
+    desc: `<p>Checkpoint for on-demand runs. Same system as daily task — enables resume without re-collecting accounts or re-asking approvals.</p>`
+  },
+  'sh-messaging': {
+    title: 'Messaging Framework',
+    path: '_shared/messaging-framework.md',
+    desc: `<p>The central message drafting system. Used by both tasks. Requires <code>claude-opus-4-6</code> for all drafting.</p>
+<p><strong>Templates:</strong></p>
+<p><strong>A</strong> — Connection note. ONE sentence + sign-off. Connect only, no meeting intent. Category social proof default. On-demand can use Keith's context.</p>
+<p><strong>B</strong> — Day 3. ≤3 sentences, casual DM style. JKT/SGT timezone in CTA.</p>
+<p><strong>C</strong> — Day 7. ≤2 sentences, fresh signal + casual question.</p>
+<p><strong>D</strong> — Day 14. ≤2 sentences, zero-pressure close.</p>
+<p><strong>E</strong> — InMail. ≤3 sentences, fresh touch, never mention connection request.</p>
+<p><strong>F</strong> — Re-approach. "Keen to reconnect" framing.</p>
+<p><strong>G</strong> — Objection reply. ≤4 sentences.</p>
+<p><strong>H</strong> — Positive reply. Meeting booking flow.</p>
+<p>Also contains: ASEAN honorifics (Pak/Bu), global banned phrases, pre-send checklist, tone/length rules, WHY YOU / WHY NOW framework, Cialdini principles.</p>`
+  },
+  'sh-telegram': {
+    title: 'Telegram Rules',
+    path: '_shared/telegram-rules.md',
+    desc: `<p>Reply-to-message matching protocol for Telegram bot interactions.</p>
+<p><strong>Key rules:</strong></p>
+<p>• MANDATORY short-polling: <code>timeout=0</code> on ALL <code>getUpdates</code> calls</p>
+<p>• 7-step polling loop: call → check → advance offset → sleep → timeout check → repeat</p>
+<p>• 409 recovery: wait 3s → confirm timeout=0 → retry 3x → fallback to sendMessage</p>
+<p>• Collision scenarios documented (including 409 conflict from 2026-03-17 incident)</p>`
+  },
+  'sh-linkedin': {
+    title: 'LinkedIn Execution',
+    path: '_shared/linkedin-execution.md',
+    desc: `<p>Chrome automation procedures for all LinkedIn actions. Used by Step 9 (execute) and Step 8 (follow-ups).</p>
+<p>Covers: sending connection requests with notes, sending messages, sending InMails, checking acceptance status, handling rate limits.</p>
+<p>Human-like pacing: 2–4 second waits between actions. LinkedIn has bot detection.</p>`
+  },
+  'sh-scoring': {
+    title: 'Scoring Rubric',
+    path: '_shared/scoring-rubric.md',
+    desc: `<p>Prospect scoring criteria used in Step 6 (search & score).</p>
+<p>Factors: title/seniority fit, industry match, company size, LinkedIn activity signals, Focused Account priority level.</p>`
+  },
+  'sh-product': {
+    title: 'Product Rules',
+    path: '_shared/product-rules.md',
+    desc: `<p>Freshworks product routing rules. Determines which product to position based on prospect's industry and use case.</p>
+<p>Regulated vs non-regulated routing. Exclusion list (companies/industries to skip). Daily limits: max 20 connections, max 30 messages.</p>`
+  },
+  'sh-meeting': {
+    title: 'Meeting Booking',
+    path: '_shared/meeting-booking.md',
+    desc: `<p>Full meeting booking flow triggered when a prospect confirms a call (Step 13).</p>
+<p>Creates Google Calendar event + Zoom link, sends confirmation via LinkedIn message, updates tracker.</p>`
+  },
+  'sh-seller': {
+    title: 'Seller Context',
+    path: '_shared/seller-context.md',
+    desc: `<p>Keith's professional context used for message personalization.</p>
+<p>Role: Account Director at Freshworks. Territory: Singapore and Indonesia enterprise new business. Used to ground all outreach in Keith's actual position and territory.</p>`
+  },
+  'sh-credentials': {
+    title: 'Credentials',
+    path: '_shared/credentials.md',
+    desc: `<p>API tokens and file locations. Telegram bot token, Google Calendar credentials, Zoom integration, tracker file path.</p>
+<p>Referenced by Step 0c at the start of every run.</p>`
+  },
+  'sh-runstate': {
+    title: 'Run State System',
+    path: '_shared/run-state.md',
+    desc: `<p>Documentation for the checkpoint/resume system used by both tasks.</p>
+<p>Contains: checkpoint file format, resume behaviour tables (which steps to skip vs re-run), morning catch-up rule (Step 0e), important rules (never re-ask Keith, never re-send Telegram).</p>`
+  },
+  'sh-learnings-ops': {
+    title: 'Learnings — Ops',
+    path: '_shared/learnings-ops.md',
+    desc: `<p>Shared operational learnings. Navigation shortcuts, Chrome/browser quirks, LinkedIn UI changes, workarounds discovered during runs.</p>
+<p>Both tasks append to this file after each run. Format: <code>[YYYY-MM-DD] CATEGORY: description</code></p>`
+  },
+  'data-tracker': {
+    title: 'Freshworks Prospecting Hub',
+    path: 'freshworks_prospecting_hub.xlsx',
+    desc: `<p>The master Excel tracker. Contains multiple sheets:</p>
+<p><strong>Focused Accounts</strong> — 206 accounts (SG + ID) with Industry, Priority, HQ/City, Website, LinkedIn URL, Est. Employees, Status.</p>
+<p><strong>Weekly Prospects</strong> — Individual prospects with full pipeline tracking (Name, Company, Title, Score, Stage, Dates, Messages, Notes).</p>
+<p><strong>Distributor Focus 30</strong> — 30-account focus list for Indonesian distributor (17 primary conglomerate/mining/agri + 13 supporting heavy industry).</p>`
+  },
+  'data-followup': {
+    title: 'Outreach Follow-up Check Task',
+    path: 'outreach-followup-check/SKILL.md',
+    desc: `<p>A standalone scheduled task for follow-up checking. Can be triggered separately from the daily task.</p>`
+  }
+};
+
+function showDetail(key) {
+  const d = details[key];
+  if (!d) return;
+  document.getElementById('detailTitle').textContent = d.title;
+  document.getElementById('detailPath').textContent = d.path;
+  document.getElementById('detailDesc').innerHTML = d.desc;
+  document.getElementById('detailOverlay').classList.add('active');
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('active');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<div id="explainer-root" style="font-family: var(--font-sans, system-ui, sans-serif); padding: 20px; max-width: 900px; margin: 0 auto;">
+
+  <svg id="diagram" viewBox="0 0 820 520" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+    <defs>
+      <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+      </marker>
+      <linearGradient id="grad-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fef3c7"/>
+        <stop offset="100%" stop-color="#fde68a"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Background -->
+    <rect x="0" y="0" width="820" height="520" rx="12" fill="#f8fafc"/>
+
+    <!-- Title -->
+    <text x="410" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ICP Scoring — How Prospects Get Ranked</text>
+    <text x="410" y="50" text-anchor="middle" font-size="11" fill="#64748b">Click any box for details</text>
+
+    <!-- ===== ROW 1: TITLE SCORE (left) ===== -->
+    <text x="40" y="85" font-size="11" font-weight="600" fill="#94a3b8" letter-spacing="1">TITLE FIT</text>
+
+    <!-- +3 Decision Maker -->
+    <g id="node-dm" style="cursor:pointer" data-id="dm">
+      <rect x="40" y="95" width="145" height="52" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+      <text x="112" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">+3</text>
+      <text x="112" y="133" text-anchor="middle" font-size="11" fill="#065f46">Decision Maker</text>
+    </g>
+
+    <!-- +2 Influencer -->
+    <g id="node-inf" style="cursor:pointer" data-id="inf">
+      <rect x="200" y="95" width="145" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+      <text x="272" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">+2</text>
+      <text x="272" y="133" text-anchor="middle" font-size="11" fill="#1e40af">Strong Influencer</text>
+    </g>
+
+    <!-- ===== ROW 1: WARM SIGNALS (right) ===== -->
+    <text x="420" y="85" font-size="11" font-weight="600" fill="#94a3b8" letter-spacing="1">WARM SIGNALS</text>
+
+    <!-- +2 New Role -->
+    <g id="node-newrole" style="cursor:pointer" data-id="newrole">
+      <rect x="420" y="95" width="115" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+      <text x="477" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">+2</text>
+      <text x="477" y="133" text-anchor="middle" font-size="11" fill="#92400e">New Role ≤6mo</text>
+    </g>
+
+    <!-- +2 Connection -->
+    <g id="node-conn" style="cursor:pointer" data-id="conn">
+      <rect x="550" y="95" width="115" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+      <text x="607" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">+2</text>
+      <text x="607" y="133" text-anchor="middle" font-size="11" fill="#92400e">2nd Degree</text>
+    </g>
+
+    <!-- +1 1st degree -->
+    <g id="node-1st" style="cursor:pointer" data-id="first">
+      <rect x="680" y="95" width="100" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+      <text x="730" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">+1</text>
+      <text x="730" y="133" text-anchor="middle" font-size="11" fill="#92400e">1st Degree</text>
+    </g>
+
+    <!-- ===== ROW 2: FOCUSED ACCOUNT BONUS ===== -->
+    <text x="40" y="185" font-size="11" font-weight="600" fill="#94a3b8" letter-spacing="1">FOCUSED ACCOUNT BONUS (Weekly task only)</text>
+
+    <g id="node-fa-high" style="cursor:pointer" data-id="fahigh">
+      <rect x="40" y="195" width="115" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="97" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">+3</text>
+      <text x="97" y="233" text-anchor="middle" font-size="11" fill="#5b21b6">FA High</text>
+    </g>
+
+    <g id="node-fa-med" style="cursor:pointer" data-id="famed">
+      <rect x="170" y="195" width="115" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="227" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">+2</text>
+      <text x="227" y="233" text-anchor="middle" font-size="11" fill="#5b21b6">FA Medium</text>
+    </g>
+
+    <g id="node-fa-low" style="cursor:pointer" data-id="falow">
+      <rect x="300" y="195" width="115" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="357" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">+1</text>
+      <text x="357" y="233" text-anchor="middle" font-size="11" fill="#5b21b6">FA Low</text>
+    </g>
+
+    <g id="node-size" style="cursor:pointer" data-id="size">
+      <rect x="430" y="195" width="130" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="495" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">+2</text>
+      <text x="495" y="233" text-anchor="middle" font-size="11" fill="#5b21b6">≥1,000 Employees</text>
+    </g>
+
+    <g id="node-overdue" style="cursor:pointer" data-id="overdue">
+      <rect x="575" y="195" width="130" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="640" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">+1</text>
+      <text x="640" y="233" text-anchor="middle" font-size="11" fill="#5b21b6">Follow-up Overdue</text>
+    </g>
+
+    <!-- ===== FUNNEL: Score adds up ===== -->
+    <!-- Arrow down from rows to score bar -->
+    <line x1="410" y1="260" x2="410" y2="285" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)" stroke-dasharray="4,3"/>
+
+    <!-- Score bar -->
+    <rect x="120" y="290" width="580" height="48" rx="24" fill="url(#grad-gold)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="410" y="320" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">TOTAL SCORE   /10</text>
+
+    <!-- ===== ROW 3: EXCLUSION GATES ===== -->
+    <line x1="410" y1="338" x2="410" y2="365" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)" stroke-dasharray="4,3"/>
+
+    <text x="40" y="380" font-size="11" font-weight="600" fill="#94a3b8" letter-spacing="1">EXCLUSION GATES — instant disqualification</text>
+
+    <g id="node-excl-cust" style="cursor:pointer" data-id="exclcust">
+      <rect x="40" y="390" width="170" height="48" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+      <text x="125" y="410" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">⛔ Existing Customer</text>
+      <text x="125" y="426" text-anchor="middle" font-size="10" fill="#991b1b">Maybank, OCBC, Grab…</text>
+    </g>
+
+    <g id="node-excl-vert" style="cursor:pointer" data-id="exclvert">
+      <rect x="230" y="390" width="170" height="48" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+      <text x="315" y="410" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">⛔ Wrong SG Vertical</text>
+      <text x="315" y="426" text-anchor="middle" font-size="10" fill="#991b1b">Mfg, Retail, Healthcare…</text>
+    </g>
+
+    <g id="node-excl-touched" style="cursor:pointer" data-id="excltouched">
+      <rect x="420" y="390" width="170" height="48" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+      <text x="505" y="410" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">⛔ Touched &lt;2 Days</text>
+      <text x="505" y="426" text-anchor="middle" font-size="10" fill="#991b1b">Already in sequence</text>
+    </g>
+
+    <g id="node-excl-replied" style="cursor:pointer" data-id="exclreplied">
+      <rect x="610" y="390" width="170" height="48" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+      <text x="695" y="410" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">⛔ Replied / Disqualified</text>
+      <text x="695" y="426" text-anchor="middle" font-size="10" fill="#991b1b">Already engaged</text>
+    </g>
+
+    <!-- ===== BOTTOM: Product Routing ===== -->
+    <line x1="410" y1="438" x2="410" y2="458" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)" stroke-dasharray="4,3"/>
+
+    <g id="node-route-d42" style="cursor:pointer" data-id="routed42">
+      <rect x="120" y="462" width="250" height="42" rx="8" fill="#ecfeff" stroke="#06b6d4" stroke-width="2"/>
+      <text x="245" y="488" text-anchor="middle" font-size="12" font-weight="600" fill="#155e75">FSI / Telco / Govt / Media → D42 only</text>
+    </g>
+
+    <g id="node-route-full" style="cursor:pointer" data-id="routefull">
+      <rect x="450" y="462" width="250" height="42" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+      <text x="575" y="488" text-anchor="middle" font-size="12" font-weight="600" fill="#065f46">All Other Industries → Full ITSM</text>
+    </g>
+
+  </svg>
+
+  <!-- Detail panel -->
+  <div id="detail-panel" style="display: none; margin-top: 16px; padding: 16px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <h3 id="detail-title" style="margin: 0; font-size: 16px; font-weight: 600; color: #1e293b;"></h3>
+      <button id="detail-close" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b;">×</button>
+    </div>
+    <p id="detail-body" style="margin: 0; font-size: 14px; line-height: 1.6; color: #475569;"></p>
+  </div>
+
+  <script>
+    const details = {
+      dm: { title: '+3 — Decision Maker', body: 'CIO, CTO, VP IT, Head of IT, CISO. These are the people who sign off on tool purchases. Highest score because they can greenlight a deal directly.' },
+      inf: { title: '+2 — Strong Influencer', body: 'IT Ops Manager, Infrastructure Director, Head of End User Services, IT Director. They don\'t sign but they heavily influence the decision. Often the ones who run the evaluation.' },
+      newrole: { title: '+2 — New Role (≤6 months)', body: 'People in new roles are 3× more likely to respond. They\'re building their stack, open to new vendors, and want quick wins. ONLY counts if LinkedIn shows ≤6 months with NO year component (e.g. "8 mos" = yes, "1 yr 2 mos" = no).' },
+      conn: { title: '+2 — 2nd Degree Connection', body: '2nd degree connections see your mutual connections, which builds trust. Much higher acceptance rate than 3rd degree cold outreach.' },
+      first: { title: '+1 — 1st Degree (Already Connected)', body: 'Already connected — skip the connection request entirely and go straight to Day 3 messaging. Lower score bonus because the connection acceptance step is already done.' },
+      fahigh: { title: '+3 — Focused Account (High Priority)', body: 'From the Focused Accounts list in the tracker. High priority accounts are top-tier targets pre-approved by Keith — largest deal potential, strongest signals.' },
+      famed: { title: '+2 — Focused Account (Medium)', body: 'Mid-tier focused accounts. Good fit but not the biggest opportunities. Still get priority over non-focused accounts.' },
+      falow: { title: '+1 — Focused Account (Low)', body: 'Lower-tier focused accounts. On the radar but not urgent. Small bonus over completely unfocused accounts.' },
+      size: { title: '+2 — Company Size ≥1,000', body: 'Enterprise-sized companies. Freshworks targets enterprise deals in SG/ID — larger orgs have more complex IT estates and bigger budgets for ITSM/CMDB.' },
+      overdue: { title: '+1 — Follow-up Overdue', body: 'Prospect has a past-due next action date. Gets a small bump to ensure stale prospects don\'t fall through the cracks.' },
+      exclcust: { title: '⛔ Existing Customer — Never Prospect', body: 'SG: Maybank, CIMB, OCBC, NETS, MediaCorp, Starhub, Grab, ComfortDelGro, SMRT. ID: Bank BNI, Bank Danamon, BJB, CIMB, PNM, Traveloka, Bank Ganesha. Instant disqualification — these are already paying customers.' },
+      exclvert: { title: '⛔ Wrong SG Vertical', body: 'In Singapore, Keith can only prospect his assigned verticals (FSI, Telco, Govt, Business Services, etc). Manufacturing, Retail, Healthcare, Education, Transport, Real Estate belong to Kaushik. Indonesia has no vertical restriction.' },
+      excltouched: { title: '⛔ Touched Within Last 2 Days', body: 'If the prospect was already contacted in the last 2 days, skip them. Prevents double-messaging and LinkedIn spam flags.' },
+      exclreplied: { title: '⛔ Replied or Disqualified', body: 'Prospects who already replied (awaiting Keith\'s decision) or were previously disqualified. Don\'t re-enter them into the scoring pipeline.' },
+      routed42: { title: 'Regulated → Device42 Only', body: 'FSI, Telco, Government, and Media companies already run ServiceNow or BMC for ITSM. Don\'t try to displace — pitch Device42 as a complementary CMDB/discovery layer alongside their existing stack.' },
+      routefull: { title: 'Non-Regulated → Full ITSM Suite', body: 'E-Commerce, Logistics, Manufacturing, Technology, and other non-regulated industries. Pitch Freshservice (ITSM) + Device42 (CMDB) as end-to-end IT operations modernisation.' }
+    };
+
+    document.querySelectorAll('[data-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-id');
+        const d = details[id];
+        if (!d) return;
+        const panel = document.getElementById('detail-panel');
+        const title = document.getElementById('detail-title');
+        const body = document.getElementById('detail-body');
+        if (panel && title && body) {
+          title.textContent = d.title;
+          body.textContent = d.body;
+          panel.style.display = 'block';
+        }
+      });
+
+      el.addEventListener('mouseenter', () => {
+        const rect = el.querySelector('rect');
+        if (rect) rect.style.filter = 'drop-shadow(0 4px 12px rgba(0,0,0,0.15))';
+      });
+      el.addEventListener('mouseleave', () => {
+        const rect = el.querySelector('rect');
+        if (rect) rect.style.filter = 'none';
+      });
+    });
+
+    const closeBtn = document.getElementById('detail-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        const panel = document.getElementById('detail-panel');
+        if (panel) panel.style.display = 'none';
+      });
+    }
+  </script>
+</div>
